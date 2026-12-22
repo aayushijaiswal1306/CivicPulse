@@ -129,7 +129,19 @@ export function ExplorePage() {
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filtered.map((c, idx) => {
-            const thumb = c.images[0]?.url || '/images/pothole-before.jpg';
+            const cat = c.category.toLowerCase();
+            const categoryFallback =
+              cat.includes('waste') || cat.includes('sanitation')
+                ? '/images/garbage-before.jpg'
+                : cat.includes('drain') || cat.includes('water')
+                ? '/images/drain-before.jpg'
+                : cat.includes('light')
+                ? '/images/streetlight-after.jpg'
+                : '/images/pothole-before.jpg';
+            const thumb =
+              c.images.find((i) => i.type === 'before' || i.type === 'report')?.url ||
+              c.images[0]?.url ||
+              categoryFallback;
             return (
               <div
                 key={c.id}

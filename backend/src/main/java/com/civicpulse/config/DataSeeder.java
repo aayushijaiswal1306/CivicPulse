@@ -285,38 +285,81 @@ public class DataSeeder implements CommandLineRunner {
 
     private void seedNeutralBeforeSvg(Long complaintId, Long userId, String type, String filename,
                                       String title, String subtitle) {
-        seedSvg(complaintId, userId, type, filename, "#334155", "#64748B", "BEFORE", title, subtitle);
-    }
-
-    private void seedNeutralRepairSvg(Long complaintId, Long userId, String type, String filename,
-                                      String title, String subtitle) {
-        seedSvg(complaintId, userId, type, filename, "#0F766E", "#16A36A", "AFTER", title, subtitle);
-    }
-
-    private void seedSvg(Long complaintId, Long userId, String type, String filename,
-                         String bgStart, String accent, String badge, String title, String subtitle) {
         try {
             Path dir = Paths.get("uploads").toAbsolutePath().normalize();
             Files.createDirectories(dir);
             Path target = dir.resolve(filename);
+            // Realistic dusk street with unlit streetlamp illustration (no text card)
             String svg = """
                     <svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
                       <defs>
-                        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                          <stop offset="0%%" stop-color="%s"/>
-                          <stop offset="100%%" stop-color="#0B2545"/>
+                        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#0F172A"/>
+                          <stop offset="100%" stop-color="#1E293B"/>
                         </linearGradient>
                       </defs>
-                      <rect width="800" height="480" fill="url(#g)"/>
-                      <circle cx="680" cy="110" r="90" fill="%s" opacity="0.22"/>
-                      <rect x="60" y="300" width="680" height="90" rx="14" fill="#FFFFFF" opacity="0.1"/>
-                      <rect x="60" y="60" width="160" height="36" rx="18" fill="%s"/>
-                      <text x="140" y="83" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">%s</text>
-                      <text x="60" y="210" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="#FFFFFF">%s</text>
-                      <text x="60" y="255" font-family="Arial, sans-serif" font-size="20" fill="#CBD5E1">%s</text>
-                      <text x="60" y="352" font-family="Arial, sans-serif" font-size="16" fill="#E2E8F0">CivicConnect Verified Evidence • Geo-Tagged Municipal Record</text>
+                      <rect width="800" height="310" fill="url(#sky)"/>
+                      <rect y="310" width="800" height="170" fill="#334155"/>
+                      <rect y="302" width="800" height="12" fill="#64748B"/>
+                      <line x1="0" y1="395" x2="800" y2="395" stroke="#94A3B8" stroke-width="4" stroke-dasharray="36 28"/>
+                      <rect x="60" y="190" width="110" height="112" rx="4" fill="#1E293B"/>
+                      <rect x="590" y="170" width="140" height="132" rx="4" fill="#1E293B"/>
+                      <rect x="386" y="80" width="12" height="225" fill="#475569"/>
+                      <path d="M392 84 Q420 74 455 88" stroke="#475569" stroke-width="8" fill="none" stroke-linecap="round"/>
+                      <rect x="442" y="84" width="34" height="12" rx="4" fill="#64748B"/>
                     </svg>
-                    """.formatted(bgStart, accent, accent, badge, title, subtitle);
+                    """;
+            Files.writeString(target, svg, StandardCharsets.UTF_8);
+            attachExistingPhoto(complaintId, userId, type, filename);
+        } catch (IOException ignored) {
+        }
+    }
+
+    private void seedNeutralRepairSvg(Long complaintId, Long userId, String type, String filename,
+                                      String title, String subtitle) {
+        try {
+            Path dir = Paths.get("uploads").toAbsolutePath().normalize();
+            Files.createDirectories(dir);
+            Path target = dir.resolve(filename);
+            boolean isDrain = filename.contains("drain");
+            String svg = isDrain ? """
+                    <svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+                      <defs>
+                        <linearGradient id="day" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#BAE6FD"/>
+                          <stop offset="100%" stop-color="#E0F2FE"/>
+                        </linearGradient>
+                      </defs>
+                      <rect width="800" height="220" fill="url(#day)"/>
+                      <circle cx="140" cy="190" r="65" fill="#16A36A" opacity="0.85"/>
+                      <circle cx="670" cy="185" r="75" fill="#16A36A" opacity="0.85"/>
+                      <rect y="220" width="800" height="90" fill="#CBD5E1"/>
+                      <rect y="310" width="800" height="18" fill="#94A3B8"/>
+                      <rect y="328" width="800" height="152" fill="#475569"/>
+                      <rect x="310" y="316" width="180" height="32" rx="4" fill="#1E293B"/>
+                      <line x1="330" y1="322" x2="330" y2="342" stroke="#64748B" stroke-width="5"/>
+                      <line x1="360" y1="322" x2="360" y2="342" stroke="#64748B" stroke-width="5"/>
+                      <line x1="390" y1="322" x2="390" y2="342" stroke="#64748B" stroke-width="5"/>
+                      <line x1="420" y1="322" x2="420" y2="342" stroke="#64748B" stroke-width="5"/>
+                      <line x1="450" y1="322" x2="450" y2="342" stroke="#64748B" stroke-width="5"/>
+                    </svg>
+                    """ : """
+                    <svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+                      <defs>
+                        <linearGradient id="day" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#BAE6FD"/>
+                          <stop offset="100%" stop-color="#E0F2FE"/>
+                        </linearGradient>
+                      </defs>
+                      <rect width="800" height="210" fill="url(#day)"/>
+                      <circle cx="130" cy="185" r="70" fill="#16A36A" opacity="0.85"/>
+                      <circle cx="650" cy="180" r="80" fill="#16A36A" opacity="0.85"/>
+                      <rect y="210" width="800" height="45" fill="#CBD5E1"/>
+                      <rect y="255" width="800" height="14" fill="#94A3B8"/>
+                      <rect y="269" width="800" height="211" fill="#475569"/>
+                      <line x1="0" y1="372" x2="800" y2="372" stroke="#F8FAFC" stroke-width="6" stroke-dasharray="48 36"/>
+                    </svg>
+                    """;
             Files.writeString(target, svg, StandardCharsets.UTF_8);
             attachExistingPhoto(complaintId, userId, type, filename);
         } catch (IOException ignored) {

@@ -29,14 +29,19 @@ export function TrackPage() {
     }
   };
 
-  const sampleList = allComplaints.slice(0, 3);
+  // Pick diverse sample cases: Pending, Assigned, In Progress, Awaiting Verification, and Citizen Verified (Closed)
+  const pendingSamples = allComplaints.filter((c) => c.status === 'SUBMITTED').slice(0, 2);
+  const activeSamples = allComplaints.filter((c) => c.status === 'ASSIGNED' || c.status === 'IN_PROGRESS').slice(0, 2);
+  const awaitingSamples = allComplaints.filter((c) => c.status === 'AWAITING_VERIFICATION').slice(0, 2);
+  const verifiedSamples = allComplaints.filter((c) => c.status === 'CLOSED').slice(0, 2);
+  const sampleList = [...verifiedSamples, ...awaitingSamples, ...activeSamples, ...pendingSamples];
 
   return (
     <div className="max-w-4xl mx-auto py-4 space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-[#172B4D]">Track Complaint</h1>
         <p className="text-sm text-slate-500 mt-1">
-          Enter your unique CP-#### code to check live status &amp; 6-stage timeline, or inspect recent tracked complaints below.
+          Enter your unique CP-#### code to check live status &amp; 6-stage timeline, or inspect verified, in-progress, and pending cases below.
         </p>
       </div>
 
@@ -75,10 +80,12 @@ export function TrackPage() {
         </div>
       )}
 
-      {/* Sample Tracked Complaints with Live Timelines */}
+      {/* Sample Tracked Complaints across Verified, Resolved, In Progress, and Pending */}
       {!result && sampleList.length > 0 && (
         <div className="space-y-5 pt-2">
-          <h2 className="font-bold text-[#172B4D] text-base">Recent Tracked Complaints &amp; Live Timelines</h2>
+          <h2 className="font-bold text-[#172B4D] text-base">
+            Tracked Complaints &amp; Live Timelines (Verified, Resolved, Active &amp; Pending)
+          </h2>
           {sampleList.map((c) => (
             <div key={c.id} className="space-y-3">
               <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">

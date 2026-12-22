@@ -175,7 +175,17 @@ export function HomePage() {
           ) : (
             <div className="grid grid-cols-1 gap-3 flex-1">
               {complaints.slice(0, 4).map((c) => {
-                const thumb = c.images[0]?.url || '/images/pothole-before.jpg';
+                const cat = c.category.toLowerCase();
+                const fallback =
+                  cat.includes('waste') || cat.includes('sanitation')
+                    ? '/images/garbage-before.jpg'
+                    : cat.includes('drain') || cat.includes('water')
+                    ? '/images/drain-before.jpg'
+                    : '/images/pothole-before.jpg';
+                const thumb =
+                  c.images.find((i) => i.type === 'before' || i.type === 'report')?.url ||
+                  c.images[0]?.url ||
+                  fallback;
                 return (
                   <Link
                     key={c.id}

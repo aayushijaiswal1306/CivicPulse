@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  MapPin, CheckCircle2, RotateCcw, AlertTriangle, Clock, Building2, UserCheck
+  MapPin, CheckCircle2, RotateCcw, AlertTriangle, Clock, Building2, UserCheck, ArrowLeft
 } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -49,6 +49,8 @@ export function ComplaintDetailPage() {
       ? '/images/garbage-before.jpg'
       : c.category.toLowerCase().includes('drain') || c.category.toLowerCase().includes('water')
       ? '/images/drain-before.jpg'
+      : c.category.toLowerCase().includes('light')
+      ? '/api/files/streetlight-before.svg'
       : '/images/pothole-before.jpg';
 
   const fallbackAfter =
@@ -56,13 +58,24 @@ export function ComplaintDetailPage() {
       ? '/images/garbage-after.jpg'
       : c.category.toLowerCase().includes('light')
       ? '/images/streetlight-after.jpg'
-      : '/images/garbage-after.jpg';
+      : c.category.toLowerCase().includes('drain') || c.category.toLowerCase().includes('water')
+      ? '/api/files/drain-after.svg'
+      : '/api/files/pothole-after.svg';
 
   const beforeImg = c.images.find((i) => i.type === 'before' || i.type === 'report')?.url || fallbackBefore;
   const afterImg = c.images.find((i) => i.type === 'after')?.url || fallbackAfter;
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
+      <div className="flex items-center justify-between">
+        <Link
+          to="/explore"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#172B4D] hover:bg-slate-50 hover:border-[#1769D2]/40 transition-colors shadow-2xs"
+        >
+          <ArrowLeft className="w-4 h-4 text-[#1769D2]" /> Back to Community Feed
+        </Link>
+      </div>
+
       {/* Header Card */}
       <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
