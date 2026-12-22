@@ -54,11 +54,14 @@ export function ExplorePage() {
       }
       return true;
     })
-    .sort((a, b) =>
-      sortBy === 'votes'
+    .sort((a, b) => {
+      const aDone = a.status === 'CLOSED' || a.status === 'AWAITING_VERIFICATION' ? 1 : 0;
+      const bDone = b.status === 'CLOSED' || b.status === 'AWAITING_VERIFICATION' ? 1 : 0;
+      if (aDone !== bDone) return aDone - bDone; // Keep verified & completed cards at bottom
+      return sortBy === 'votes'
         ? b.voteCount - a.voteCount
-        : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
+        : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);

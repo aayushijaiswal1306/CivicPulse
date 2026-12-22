@@ -69,86 +69,188 @@ public class DataSeeder implements CommandLineRunner {
                 "Priya Verma (AE Ward 18)", "officer.ward18@civicpulse.org", "+91-9833334444",
                 passwordEncoder.encode("Officer@123"), Role.FIELD_OFFICER, "Ward 18"));
 
-        // 1. Submitted (unassigned) for Admin Triage
-        Complaint c1 = createComplaint(
-                "Deep pothole near Indiranagar 100ft Road",
+        // --- PENDING / SUBMITTED (5) ---
+        Complaint c1 = createComplaint("Deep pothole near Indiranagar 100ft Road",
                 "Large crater causing two-wheeler skids near CMH junction.",
-                "Roads & Potholes", ComplaintStatus.SUBMITTED, Priority.HIGH,
+                "Road Damage", ComplaintStatus.SUBMITTED, Priority.HIGH,
                 12.9784, 77.6408, "100 Feet Rd, CMH Junction", "Ward 42",
                 citizen.getId(), null, null, null, null);
 
-        // 2. Assigned to Ward 42 Officer
-        Complaint c2 = createComplaint(
-                "Overflowing garbage bin at Market Square",
+        Complaint c2 = createComplaint("Overflowing dustbin at Market Square",
                 "Solid waste not cleared for 3 days, foul smell near school.",
-                "Solid Waste", ComplaintStatus.ASSIGNED, Priority.HIGH,
-                12.9716, 77.5946, "Market Square, 4th Cross", "Ward 42",
-                citizen.getId(), officer42.getId(), "SWM Solid Waste",
+                "Garbage and Waste", ComplaintStatus.SUBMITTED, Priority.HIGH,
+                12.9716, 77.5946, "Market Square, 4th Cross", "Ward 7",
+                citizen.getId(), null, null, null, null);
+
+        Complaint c3 = createComplaint("Road cave-in near 100ft Rd Metro",
+                "Repeated asphalt sinking at the same intersection.",
+                "Road Damage", ComplaintStatus.SUBMITTED, Priority.HIGH,
+                12.9792, 77.6418, "100 Feet Rd, Near Metro", "Ward 42",
+                citizen.getId(), null, null, null, null);
+
+        Complaint c4 = createComplaint("Drinking water pipe leakage on Church St",
+                "Clean water flowing onto roadway for 24 hours.",
+                "Water Leakage", ComplaintStatus.SUBMITTED, Priority.MEDIUM,
+                12.9752, 77.6045, "Church Street, Opp. Bookshop", "Ward 3",
+                citizen.getId(), null, null, null, null);
+
+        Complaint c5 = createComplaint("Public toilet sanitation issue at Bus Stand",
+                "Broken water tap and uncleaned washroom block.",
+                "Public Sanitation", ComplaintStatus.SUBMITTED, Priority.MEDIUM,
+                12.9660, 77.5870, "KR Market Bus Terminus", "Ward 12",
+                citizen.getId(), null, null, null, null);
+
+        // --- ASSIGNED & IN PROGRESS (5) ---
+        Complaint c6 = createComplaint("Pothole on MG Road near Trinity",
+                "Deep asphalt depression slowing peak-hour traffic.",
+                "Road Damage", ComplaintStatus.IN_PROGRESS, Priority.HIGH,
+                12.9735, 77.6195, "MG Road, Trinity Circle", "Ward 3",
+                citizen.getId(), officer42.getId(), "PWD Roads",
                 Instant.now().plus(2, ChronoUnit.DAYS), null);
 
-        // 3. Overdue Assigned (triggers Escalation Radar)
-        Complaint c3 = createComplaint(
-                "Blocked stormwater drain flooding Main Rd",
+        Complaint c7 = createComplaint("Blocked stormwater drain flooding Main Rd",
                 "Drainage backflow flooding footpath and bus stop.",
-                "Drainage & Water", ComplaintStatus.IN_PROGRESS, Priority.CRITICAL,
+                "Drainage Problems", ComplaintStatus.IN_PROGRESS, Priority.CRITICAL,
                 12.9352, 77.6245, "Koramangala 4th Block Main Rd", "Ward 18",
                 citizen.getId(), officer18.getId(), "BWSSB Drainage",
                 Instant.now().minus(30, ChronoUnit.HOURS), null);
 
-        // 4. Awaiting Citizen Verification
-        Complaint c4 = createComplaint(
-                "LED streetlight outage on 12th Main",
-                "Three consecutive streetlamps non-functional since Monday.",
-                "Streetlights", ComplaintStatus.AWAITING_VERIFICATION, Priority.MEDIUM,
+        Complaint c8 = createComplaint("Garbage pileup behind Jayanagar Complex",
+                "Mixed waste dumped along compound wall.",
+                "Garbage and Waste", ComplaintStatus.ASSIGNED, Priority.HIGH,
+                12.9298, 77.5835, "Jayanagar 4th Block Complex", "Ward 18",
+                citizen.getId(), officer18.getId(), "SWM Solid Waste",
+                Instant.now().plus(1, ChronoUnit.DAYS), null);
+
+        Complaint c9 = createComplaint("Flickering streetlight at Richmond Park",
+                "Dark pedestrian crossing after 7 PM.",
+                "Streetlight Issues", ComplaintStatus.ASSIGNED, Priority.MEDIUM,
+                12.9675, 77.6012, "Richmond Road, Park Gate", "Ward 7",
+                citizen.getId(), officer42.getId(), "BESCOM Electrical",
+                Instant.now().plus(3, ChronoUnit.DAYS), null);
+
+        Complaint c10 = createComplaint("Sewer manhole cover cracked near HSR",
+                "Damaged concrete cover posing safety hazard.",
+                "Drainage Problems", ComplaintStatus.IN_PROGRESS, Priority.CRITICAL,
+                12.9121, 77.6446, "HSR Layout 27th Main", "Ward 18",
+                citizen.getId(), officer18.getId(), "BWSSB Drainage",
+                Instant.now().plus(1, ChronoUnit.DAYS), null);
+
+        // --- AWAITING CITIZEN VERIFICATION (4) ---
+        Complaint c11 = createComplaint("LED streetlight outage on 12th Main",
+                "Three consecutive streetlamps replaced and tested.",
+                "Streetlight Issues", ComplaintStatus.AWAITING_VERIFICATION, Priority.MEDIUM,
                 12.9750, 77.6380, "12th Main Rd, HAL 2nd Stage", "Ward 42",
                 citizen.getId(), officer42.getId(), "BESCOM Electrical",
                 Instant.now().plus(1, ChronoUnit.DAYS), null);
 
-        // 5. Closed complaint
-        Complaint c5 = createComplaint(
-                "Broken footpath slabs near Metro Gate B",
+        Complaint c12 = createComplaint("Water main valve leak at Malleswaram",
+                "Corroded valve replaced and pressure tested.",
+                "Water Leakage", ComplaintStatus.AWAITING_VERIFICATION, Priority.HIGH,
+                13.0031, 77.5643, "8th Cross, Malleswaram", "Ward 12",
+                citizen.getId(), officer42.getId(), "BWSSB Drainage",
+                Instant.now().plus(2, ChronoUnit.DAYS), null);
+
+        Complaint c13 = createComplaint("Road patch repair at Domlur Flyover",
+                "Cold-mix bitumen applied and roller compacted.",
+                "Road Damage", ComplaintStatus.AWAITING_VERIFICATION, Priority.HIGH,
+                12.9609, 77.6387, "Domlur Service Road", "Ward 42",
+                citizen.getId(), officer42.getId(), "PWD Roads",
+                Instant.now().plus(1, ChronoUnit.DAYS), null);
+
+        Complaint c14 = createComplaint("Overflowing community bin at Sadashivanagar",
+                "Cleared waste and installed covered twin bins.",
+                "Garbage and Waste", ComplaintStatus.AWAITING_VERIFICATION, Priority.MEDIUM,
+                13.0068, 77.5813, "Sankey Tank Road, Sadashivanagar", "Ward 12",
+                citizen.getId(), officer18.getId(), "SWM Solid Waste",
+                Instant.now().plus(2, ChronoUnit.DAYS), null);
+
+        // --- CLOSED / CITIZEN VERIFIED (4) ---
+        Complaint c15 = createComplaint("Broken footpath slabs near Metro Gate B",
                 "Pedestrian slabs replaced and leveled.",
-                "Roads & Potholes", ComplaintStatus.CLOSED, Priority.MEDIUM,
+                "Road Damage", ComplaintStatus.CLOSED, Priority.MEDIUM,
                 12.9790, 77.6412, "Indiranagar Metro Gate B", "Ward 42",
                 citizen.getId(), officer42.getId(), "PWD Roads",
                 Instant.now().minus(2, ChronoUnit.DAYS), Instant.now().minus(1, ChronoUnit.DAYS));
 
-        // 6. Recurring pothole in Ward 42 (for recurring detection)
-        createComplaint(
-                "Road cave-in near 100ft Rd Metro",
-                "Repeated asphalt sinking at the same intersection.",
-                "Roads & Potholes", ComplaintStatus.SUBMITTED, Priority.HIGH,
-                12.9786, 77.6410, "100 Feet Rd, Near Metro", "Ward 42",
-                citizen.getId(), null, null, null, null);
+        Complaint c16 = createComplaint("Clogged storm drain at Ulsoor Lake Rd",
+                "Desilted and jetted 80m of stormwater line.",
+                "Drainage Problems", ComplaintStatus.CLOSED, Priority.HIGH,
+                12.9817, 77.6190, "Ulsoor Lake Promenade", "Ward 3",
+                citizen.getId(), officer42.getId(), "BWSSB Drainage",
+                Instant.now().minus(4, ChronoUnit.DAYS), Instant.now().minus(2, ChronoUnit.DAYS));
+
+        Complaint c17 = createComplaint("Dark alley streetlamps at Frazer Town",
+                "Installed 4 new 60W LED fixtures.",
+                "Streetlight Issues", ComplaintStatus.CLOSED, Priority.MEDIUM,
+                12.9968, 77.6130, "Coles Road, Frazer Town", "Ward 7",
+                citizen.getId(), officer18.getId(), "BESCOM Electrical",
+                Instant.now().minus(5, ChronoUnit.DAYS), Instant.now().minus(3, ChronoUnit.DAYS));
+
+        Complaint c18 = createComplaint("Sanitation cleanup at Shivajinagar Market",
+                "Deep-cleaned and disinfected market lane.",
+                "Public Sanitation", ComplaintStatus.CLOSED, Priority.HIGH,
+                12.9857, 77.6057, "Russell Market Lane", "Ward 3",
+                citizen.getId(), officer42.getId(), "SWM Solid Waste",
+                Instant.now().minus(3, ChronoUnit.DAYS), Instant.now().minus(1, ChronoUnit.DAYS));
 
         voteRepo.save(new CommunityVote(c1.getId(), citizen.getId()));
         voteRepo.save(new CommunityVote(c2.getId(), citizen.getId()));
-        voteRepo.save(new CommunityVote(c3.getId(), citizen.getId()));
+        voteRepo.save(new CommunityVote(c6.getId(), citizen.getId()));
+        voteRepo.save(new CommunityVote(c7.getId(), citizen.getId()));
 
         notificationRepo.save(new Notification(
-                citizen.getId(), c4.getId(), "VERIFICATION",
-                "Repair completed for " + c4.getCode() + ". Please verify to close."));
+                citizen.getId(), c11.getId(), "VERIFICATION",
+                "Repair completed for " + c11.getCode() + ". Please verify Before & After photos."));
         notificationRepo.save(new Notification(
-                officer42.getId(), c2.getId(), "ASSIGNMENT",
-                "New work order " + c2.getCode() + " assigned in Ward 42."));
+                citizen.getId(), c12.getId(), "VERIFICATION",
+                "Repair completed for " + c12.getCode() + ". Please verify Before & After photos."));
+        notificationRepo.save(new Notification(
+                officer42.getId(), c6.getId(), "ASSIGNMENT",
+                "Work order " + c6.getCode() + " in progress on MG Road."));
         notificationRepo.save(new Notification(
                 admin.getId(), c1.getId(), "STATUS_UPDATE",
                 "New grievance " + c1.getCode() + " awaiting triage."));
 
-        // Run escalation check on startup so overdue c3 is immediately flagged
         escalationScheduler.runEscalationCheck();
 
-        // Seed realistic Before & After SVG images in uploads/ for interactive comparison & map popups
+        // Seed report + Before/After images
         seedSampleImage(c1.getId(), citizen.getId(), "report", "seed-pothole-before.svg",
                 "#7F1D1D", "#DC2626", "BEFORE: Road Pothole Damage", "100 Feet Rd, Ward 42");
-        seedSampleImage(c4.getId(), citizen.getId(), "before", "seed-streetlight-before.svg",
+        seedSampleImage(c2.getId(), citizen.getId(), "report", "seed-garbage-before.svg",
+                "#78350F", "#D97706", "BEFORE: Overflowing Dustbin", "Market Square, Ward 7");
+        seedSampleImage(c6.getId(), citizen.getId(), "report", "seed-mgroad-before.svg",
+                "#7F1D1D", "#EA580C", "BEFORE: Pothole on MG Road", "Trinity Circle, Ward 3");
+
+        seedSampleImage(c11.getId(), citizen.getId(), "before", "seed-streetlight-before.svg",
                 "#1E293B", "#F59E0B", "BEFORE: Streetlight Outage", "Dark stretch at 12th Main");
-        seedSampleImage(c4.getId(), officer42.getId(), "after", "seed-streetlight-after.svg",
+        seedSampleImage(c11.getId(), officer42.getId(), "after", "seed-streetlight-after.svg",
                 "#064E3B", "#16A36A", "AFTER: LED Fixture Restored", "3 LED lamps operational");
-        seedSampleImage(c5.getId(), citizen.getId(), "before", "seed-footpath-before.svg",
+
+        seedSampleImage(c12.getId(), citizen.getId(), "before", "seed-water-before.svg",
+                "#1E3A8A", "#E5484D", "BEFORE: Water Valve Leak", "8th Cross, Malleswaram");
+        seedSampleImage(c12.getId(), officer42.getId(), "after", "seed-water-after.svg",
+                "#064E3B", "#16A36A", "AFTER: Valve Replaced & Sealed", "Zero leakage confirmed");
+
+        seedSampleImage(c13.getId(), citizen.getId(), "before", "seed-domlur-before.svg",
+                "#7F1D1D", "#DC2626", "BEFORE: Domlur Road Crater", "Service Road, Ward 42");
+        seedSampleImage(c13.getId(), officer42.getId(), "after", "seed-domlur-after.svg",
+                "#0B2545", "#16A36A", "AFTER: Resurfaced Asphalt", "Roller compacted & smooth");
+
+        seedSampleImage(c14.getId(), citizen.getId(), "before", "seed-bin-before.svg",
+                "#78350F", "#F2A900", "BEFORE: Waste Pileup", "Sadashivanagar, Ward 12");
+        seedSampleImage(c14.getId(), officer18.getId(), "after", "seed-bin-after.svg",
+                "#064E3B", "#16A36A", "AFTER: Clean Twin Bins", "Area sanitized & cleared");
+
+        seedSampleImage(c15.getId(), citizen.getId(), "before", "seed-footpath-before.svg",
                 "#7C2D12", "#EA580C", "BEFORE: Broken Footpath Slabs", "Metro Gate B pedestrian path");
-        seedSampleImage(c5.getId(), officer42.getId(), "after", "seed-footpath-after.svg",
+        seedSampleImage(c15.getId(), officer42.getId(), "after", "seed-footpath-after.svg",
                 "#0B2545", "#16A36A", "AFTER: New Concrete Slabs", "Leveled & safe walkway");
+
+        seedSampleImage(c16.getId(), citizen.getId(), "before", "seed-drain-before.svg",
+                "#312E81", "#E5484D", "BEFORE: Clogged Storm Drain", "Ulsoor Lake Rd, Ward 3");
+        seedSampleImage(c16.getId(), officer42.getId(), "after", "seed-drain-after.svg",
+                "#064E3B", "#16A36A", "AFTER: Desilted & Flowing", "Jetting unit cleared line");
     }
 
     private void seedSampleImage(Long complaintId, Long userId, String type, String filename,

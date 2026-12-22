@@ -164,28 +164,29 @@ export function HomePage() {
           {isLoading ? (
             <CardSkeleton count={1} />
           ) : (
-            <div className="space-y-3 flex-1">
+            <div className="grid grid-cols-1 gap-3 flex-1">
               {complaints.slice(0, 4).map((c) => {
                 const thumb = c.images[0]?.url;
                 return (
                   <Link
                     key={c.id}
                     to={`/complaints/${c.id}`}
-                    className="flex items-center gap-3 p-2.5 rounded-xl border border-slate-100 hover:border-[#1769D2]/40 hover:bg-[#F5F8FC] transition-all"
+                    className="rounded-xl border border-slate-200/80 bg-[#F5F8FC]/60 p-3 hover:border-[#1769D2]/50 hover:bg-white hover:shadow-xs transition-all flex items-center gap-3"
                   >
-                    <div className="w-14 h-12 rounded-lg overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
+                    <div className="w-16 h-14 rounded-lg overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
                       {thumb ? (
                         <img src={thumb} alt={c.title} className="w-full h-full object-cover" />
                       ) : (
                         <MapPin className="w-5 h-5 text-slate-400" />
                       )}
                     </div>
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[11px] font-bold text-[#1769D2]">{c.code}</span>
+                        <StatusBadge status={c.status} />
+                      </div>
                       <p className="font-bold text-xs text-[#172B4D] truncate">{c.title}</p>
-                      <p className="text-[11px] text-slate-500 truncate">{c.area} • {c.code}</p>
-                    </div>
-                    <div className="shrink-0">
-                      <StatusBadge status={c.status} />
+                      <p className="text-[11px] text-slate-500 truncate">{c.area} • {c.category}</p>
                     </div>
                   </Link>
                 );

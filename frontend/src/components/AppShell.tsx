@@ -66,7 +66,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { to: user ? '/dashboard' : '/', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/report', label: 'Report Complaint', icon: PlusCircle },
     { to: '/track', label: 'Track Complaint', icon: Search },
-    { to: '/map', label: 'Map View', icon: Map },
     { to: '/explore', label: 'Community Feed', icon: Users },
     { to: '/voting', label: 'Priority Voting', icon: ThumbsUp },
     { to: '/verification', label: 'Verifications', icon: CheckCircle2 },
@@ -87,6 +86,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           { to: '/profile', label: 'Profile', icon: User }
         ]
       : []),
+    { to: '/map', label: 'Map View', icon: Map },
     { to: '/about', label: 'About & Contact', icon: Info }
   ];
 

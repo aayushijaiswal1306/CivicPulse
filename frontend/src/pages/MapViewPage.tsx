@@ -126,6 +126,69 @@ export function MapViewPage() {
           </div>
         )}
       </div>
+
+      {/* Brief Address Summary Below Map */}
+      {!isLoading && filtered.length > 0 && (
+        <div className="grid lg:grid-cols-2 gap-6">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-3">
+            <h2 className="font-bold text-[#172B4D] text-base flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#E5484D]" />
+              Pending &amp; Active Complaint Locations
+            </h2>
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+              {filtered
+                .filter((c) => c.status !== 'CLOSED' && c.status !== 'AWAITING_VERIFICATION')
+                .map((c) => (
+                  <Link
+                    key={c.id}
+                    to={`/complaints/${c.id}`}
+                    className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-100 bg-[#F5F8FC]/60 hover:border-[#1769D2]/40 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-bold text-xs text-[#172B4D] truncate">
+                        <span className="font-mono text-[#1769D2] mr-1.5">{c.code}</span>
+                        {c.title}
+                      </p>
+                      <p className="text-[11px] text-slate-500 truncate mt-0.5 flex items-center gap-1">
+                        <MapPin className="w-3 h-3 shrink-0 text-[#E5484D]" /> {c.address} ({c.area})
+                      </p>
+                    </div>
+                    <StatusBadge status={c.status} />
+                  </Link>
+                ))}
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-3">
+            <h2 className="font-bold text-[#172B4D] text-base flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#16A36A]" />
+              Resolved &amp; Verified Locations
+            </h2>
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+              {filtered
+                .filter((c) => c.status === 'CLOSED' || c.status === 'AWAITING_VERIFICATION')
+                .map((c) => (
+                  <Link
+                    key={c.id}
+                    to={`/complaints/${c.id}`}
+                    className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-100 bg-[#F5F8FC]/60 hover:border-[#16A36A]/40 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-bold text-xs text-[#172B4D] truncate">
+                        <span className="font-mono text-[#1769D2] mr-1.5">{c.code}</span>
+                        {c.title}
+                      </p>
+                      <p className="text-[11px] text-slate-500 truncate mt-0.5 flex items-center gap-1">
+                        <MapPin className="w-3 h-3 shrink-0 text-[#16A36A]" /> {c.address} ({c.area})
+                      </p>
+                    </div>
+                    <StatusBadge status={c.status} />
+                  </Link>
+                ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

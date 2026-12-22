@@ -14,46 +14,51 @@ export function CivicConnectLogo({
   const titleColor = variant === 'light' ? 'text-white' : 'text-[#0B2545]';
   const taglineColor = variant === 'light' ? 'text-slate-300' : 'text-slate-500';
   const buildingPrimary = variant === 'light' ? '#FFFFFF' : '#0B2545';
-  const buildingSecondary = variant === 'light' ? '#CBD5E1' : '#1769D2';
+  const buildingSecondary = variant === 'light' ? '#E2E8F0' : '#1769D2';
 
   return (
     <div
       className={`select-none ${
         layout === 'stacked' && !collapsed
-          ? 'flex flex-col items-center text-center gap-1.5'
+          ? 'flex flex-col items-center text-center gap-1'
           : 'inline-flex items-center gap-2.5'
       }`}
     >
       <svg
-        width={collapsed ? 32 : layout === 'stacked' ? 48 : 34}
-        height={collapsed ? 32 : layout === 'stacked' ? 40 : 30}
-        viewBox="0 0 64 52"
+        width={collapsed ? 32 : layout === 'stacked' ? 54 : 36}
+        height={collapsed ? 32 : layout === 'stacked' ? 42 : 30}
+        viewBox="0 0 72 54"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         className="shrink-0"
       >
-        {/* Modern City Skyline */}
-        <rect x="8" y="22" width="9" height="22" rx="1.5" fill={buildingSecondary} opacity="0.9" />
-        <rect x="19" y="12" width="11" height="32" rx="1.5" fill={buildingPrimary} />
-        <rect x="32" y="6" width="12" height="38" rx="1.5" fill={buildingPrimary} />
-        <rect x="46" y="18" width="9" height="26" rx="1.5" fill={buildingSecondary} opacity="0.9" />
-        {/* Skyline windows */}
-        <rect x="22" y="16" width="2" height="2.5" rx="0.4" fill="#1769D2" />
-        <rect x="26" y="16" width="2" height="2.5" rx="0.4" fill="#1769D2" />
-        <rect x="35" y="11" width="2.2" height="2.8" rx="0.4" fill="#1769D2" />
-        <rect x="39.5" y="11" width="2.2" height="2.8" rx="0.4" fill="#1769D2" />
-        <rect x="35" y="17" width="2.2" height="2.8" rx="0.4" fill="#1769D2" />
-        <rect x="39.5" y="17" width="2.2" height="2.8" rx="0.4" fill="#1769D2" />
-        {/* Natural Green Leaf arcing across skyline base */}
+        {/* Clean Modern City Skyline */}
+        <rect x="10" y="24" width="8" height="20" rx="1" fill={buildingSecondary} />
+        <rect x="20" y="15" width="10" height="29" rx="1" fill={buildingPrimary} />
+        <rect x="32" y="6" width="11" height="38" rx="1" fill={buildingPrimary} />
+        <rect x="45" y="18" width="9" height="26" rx="1" fill={buildingSecondary} />
+        <rect x="56" y="26" width="7" height="18" rx="1" fill={buildingPrimary} opacity="0.85" />
+        {/* Crisp Windows */}
+        <rect x="22.5" y="19" width="2" height="2.5" rx="0.4" fill="#1769D2" />
+        <rect x="26" y="19" width="2" height="2.5" rx="0.4" fill="#1769D2" />
+        <rect x="34.5" y="11" width="2.2" height="2.8" rx="0.4" fill="#1769D2" />
+        <rect x="38.5" y="11" width="2.2" height="2.8" rx="0.4" fill="#1769D2" />
+        <rect x="34.5" y="17" width="2.2" height="2.8" rx="0.4" fill="#1769D2" />
+        <rect x="38.5" y="17" width="2.2" height="2.8" rx="0.4" fill="#1769D2" />
+        {/* Two Lush Green Leaves arcing across skyline base */}
         <path
-          d="M12 43C20 34 34 30 54 27C47 38 35 46 18 46C15.5 46 13.5 44.8 12 43Z"
+          d="M11 45C19 34 32 30 48 31C41 42 29 48 16 48C13.5 48 12 46.8 11 45Z"
           fill="#16A36A"
         />
         <path
-          d="M15 43.5C25 39 38 35 50 30"
+          d="M34 45C42 35 53 31 64 29C59 39 50 47 38 47C36 47 34.8 46.2 34 45Z"
+          fill="#22C55E"
+        />
+        <path
+          d="M14 45.5C24 40 35 36.5 45 33.5"
           stroke="#FFFFFF"
-          strokeWidth="1.6"
+          strokeWidth="1.4"
           strokeLinecap="round"
         />
       </svg>
@@ -61,7 +66,7 @@ export function CivicConnectLogo({
       {!collapsed && (
         <div className="leading-tight">
           <div className={`font-extrabold ${layout === 'stacked' ? 'text-xl' : 'text-lg'} tracking-tight ${titleColor}`}>
-            Civic<span className="text-[#16A36A]">Connect</span>
+            CivicConnect
           </div>
           {showTagline && (
             <div className={`text-[10px] font-medium tracking-wide ${taglineColor}`}>

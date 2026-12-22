@@ -21,7 +21,48 @@ export function DraftsPage() {
   const [editing, setEditing] = useState<OfflineDraft | null>(null);
 
   const loadDrafts = async () => {
-    const all = await db.drafts.orderBy('createdAt').reverse().toArray();
+    let all = await db.drafts.orderBy('createdAt').reverse().toArray();
+    if (all.length === 0) {
+      await db.drafts.bulkAdd([
+        {
+          localUuid: 'demo-draft-pending-001',
+          title: 'Broken street sign at Indiranagar 12th Main',
+          description: 'Traffic direction pole tilted after heavy rain, needs concrete base repair.',
+          category: 'Road Damage',
+          address: '12th Main Road, Near Park Gate',
+          area: 'Ward 42',
+          lat: 12.9742,
+          lng: 77.6388,
+          syncStatus: 'PENDING',
+          createdAt: new Date(Date.now() - 3600 * 1000).toISOString()
+        },
+        {
+          localUuid: 'demo-draft-saved-002',
+          title: 'Open stormwater drain grate near Jayanagar',
+          description: 'Missing iron grate over roadside drain posing pedestrian hazard.',
+          category: 'Drainage Problems',
+          address: 'Jayanagar 4th Block, 11th Main',
+          area: 'Ward 18',
+          lat: 12.9295,
+          lng: 77.5842,
+          syncStatus: 'DRAFT_SAVED',
+          createdAt: new Date(Date.now() - 7200 * 1000).toISOString()
+        },
+        {
+          localUuid: 'demo-draft-synced-003',
+          title: 'Streetlight dark zone near Richmond Circle',
+          description: 'Two LED lamps flickering intermittently since last night.',
+          category: 'Streetlight Issues',
+          address: 'Richmond Circle Flyover Ramp',
+          area: 'Ward 7',
+          lat: 12.9671,
+          lng: 77.5998,
+          syncStatus: 'SYNCED',
+          createdAt: new Date(Date.now() - 86400 * 1000).toISOString()
+        }
+      ]);
+      all = await db.drafts.orderBy('createdAt').reverse().toArray();
+    }
     setDrafts(all);
   };
 
