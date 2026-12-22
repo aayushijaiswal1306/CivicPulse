@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Megaphone, Clock, CheckCircle2, Timer, ArrowRight, MapPin, BarChart2
+  Megaphone, Clock, CheckCircle2, ArrowRight, MapPin, BarChart2
 } from 'lucide-react';
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid
@@ -61,8 +61,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 4 Statistics Cards matching reference proportions */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      {/* 3 Statistics Cards (Total, Pending, Resolved) */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-[#EEF4FF] text-[#1769D2] flex items-center justify-center shrink-0">
             <Megaphone className="w-6 h-6" />
@@ -98,21 +98,6 @@ export function HomePage() {
             <div className="flex items-baseline gap-2 mt-0.5">
               <span className="text-2xl font-extrabold text-[#0B2545]">{stats?.resolvedCount ?? '—'}</span>
               <span className="text-[11px] font-bold text-[#16A36A]">{stats?.resolutionRate ?? 0}%</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-2xl bg-[#F5F3FF] border border-indigo-200/70 p-5 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#EDE9FE] text-[#5B4CE6] flex items-center justify-center shrink-0">
-            <Timer className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-xs font-semibold text-slate-600">Avg. Resolution Time</p>
-            <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl font-extrabold text-[#0B2545]">
-                {stats?.avgResolutionHours ? `${stats.avgResolutionHours}h` : '24h'}
-              </span>
-              <span className="text-[11px] font-semibold text-slate-500">avg</span>
             </div>
           </div>
         </div>
@@ -181,6 +166,8 @@ export function HomePage() {
                     ? '/images/garbage-before.jpg'
                     : cat.includes('drain') || cat.includes('water')
                     ? '/images/drain-before.jpg'
+                    : cat.includes('light')
+                    ? '/images/streetlight-before.jpg'
                     : '/images/pothole-before.jpg';
                 const thumb =
                   c.images.find((i) => i.type === 'before' || i.type === 'report')?.url ||

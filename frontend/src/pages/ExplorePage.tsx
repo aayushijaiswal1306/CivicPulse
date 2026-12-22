@@ -136,7 +136,7 @@ export function ExplorePage() {
                 : cat.includes('drain') || cat.includes('water')
                 ? '/images/drain-before.jpg'
                 : cat.includes('light')
-                ? '/images/streetlight-after.jpg'
+                ? '/images/streetlight-before.jpg'
                 : '/images/pothole-before.jpg';
             const thumb =
               c.images.find((i) => i.type === 'before' || i.type === 'report')?.url ||

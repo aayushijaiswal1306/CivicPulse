@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
-  PlusCircle, WifiOff, CheckCircle2, FileText, Clock, Timer, ArrowRight, MapPin
+  PlusCircle, WifiOff, CheckCircle2, FileText, Clock, ArrowRight, MapPin
 } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import type { AnalyticsSummary, ComplaintView } from '../types';
+import type { ComplaintView } from '../types';
 import { StatusBadge } from '../components/StatusBadge';
 import { StatCard } from '../components/StatCard';
 import { CardSkeleton } from '../components/Skeleton';
@@ -17,11 +17,6 @@ export function CitizenDashboardPage() {
     queryKey: ['my-complaints', user?.id],
     queryFn: () => apiFetch<ComplaintView[]>('/complaints/my'),
     enabled: !!user
-  });
-
-  const { data: stats } = useQuery({
-    queryKey: ['analytics-summary'],
-    queryFn: () => apiFetch<AnalyticsSummary>('/analytics/summary')
   });
 
   const awaiting = myComplaints.filter((c) => c.status === 'AWAITING_VERIFICATION');
@@ -59,17 +54,11 @@ export function CitizenDashboardPage() {
         </div>
       </section>
 
-      {/* 4 KPI Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      {/* 3 KPI Cards */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard label="My Total Reports" value={myComplaints.length} icon={FileText} accent="navy" />
         <StatCard label="Pending / Active" value={myPending} icon={Clock} accent="amber" />
         <StatCard label="Resolved Reports" value={myResolved} icon={CheckCircle2} accent="green" />
-        <StatCard
-          label="Avg City Resolution"
-          value={stats?.avgResolutionHours ? `${stats.avgResolutionHours}h` : '24.0h'}
-          icon={Timer}
-          accent="blue"
-        />
       </section>
 
       {/* Citizen Verification Prompt */}

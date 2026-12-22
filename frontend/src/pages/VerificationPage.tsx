@@ -64,11 +64,17 @@ export function VerificationPage() {
                     ? '/images/garbage-before.jpg'
                     : c.category.toLowerCase().includes('drain') || c.category.toLowerCase().includes('water')
                     ? '/images/drain-before.jpg'
+                    : c.category.toLowerCase().includes('light')
+                    ? '/images/streetlight-before.jpg'
                     : '/images/pothole-before.jpg';
                 const fallbackAfter =
-                  c.category.toLowerCase().includes('light')
+                  c.category.toLowerCase().includes('waste') || c.category.toLowerCase().includes('sanitation')
+                    ? '/images/garbage-after.jpg'
+                    : c.category.toLowerCase().includes('light')
                     ? '/images/streetlight-after.jpg'
-                    : '/images/garbage-after.jpg';
+                    : c.category.toLowerCase().includes('drain') || c.category.toLowerCase().includes('water')
+                    ? '/images/drain-after.jpg'
+                    : '/images/pothole-after.jpg';
                 const beforeUrl = c.images.find((i) => i.type === 'before' || i.type === 'report')?.url || fallbackBefore;
                 const afterUrl = c.images.find((i) => i.type === 'after')?.url || fallbackAfter;
                 return (

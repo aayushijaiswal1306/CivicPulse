@@ -8,13 +8,9 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 @Component
 public class DataSeeder implements CommandLineRunner {
@@ -94,13 +90,13 @@ public class DataSeeder implements CommandLineRunner {
                 12.9752, 77.6045, "Church Street, Opp. Bookshop", "Ward 3",
                 citizen.getId(), null, null, null, null);
 
-        Complaint c5 = createComplaint("Public toilet sanitation issue at Bus Stand",
-                "Broken water tap and uncleaned washroom block.",
+        Complaint c5 = createComplaint("Public sanitation waste pile at Bus Stand",
+                "Uncollected garbage around passenger shelter.",
                 "Public Sanitation", ComplaintStatus.SUBMITTED, Priority.MEDIUM,
                 12.9660, 77.5870, "KR Market Bus Terminus", "Ward 12",
                 citizen.getId(), null, null, null, null);
 
-        // --- ASSIGNED & IN PROGRESS (5) ---
+        // --- ASSIGNED & IN PROGRESS (6) ---
         Complaint c6 = createComplaint("Pothole on MG Road near Trinity",
                 "Deep asphalt depression slowing peak-hour traffic.",
                 "Road Damage", ComplaintStatus.IN_PROGRESS, Priority.HIGH,
@@ -122,77 +118,193 @@ public class DataSeeder implements CommandLineRunner {
                 citizen.getId(), officer18.getId(), "SWM Solid Waste",
                 Instant.now().plus(1, ChronoUnit.DAYS), null);
 
-        Complaint c9 = createComplaint("Flickering streetlight at Richmond Park",
+        Complaint c9 = createComplaint("Unlit streetlamp pole at Richmond Park",
                 "Dark pedestrian crossing after 7 PM.",
                 "Streetlight Issues", ComplaintStatus.ASSIGNED, Priority.MEDIUM,
                 12.9675, 77.6012, "Richmond Road, Park Gate", "Ward 7",
                 citizen.getId(), officer42.getId(), "BESCOM Electrical",
                 Instant.now().plus(3, ChronoUnit.DAYS), null);
 
-        Complaint c10 = createComplaint("Sewer manhole cover cracked near HSR",
-                "Damaged concrete cover posing safety hazard.",
+        Complaint c10 = createComplaint("Sewer drain overflow near HSR 27th Main",
+                "Clogged curb drain causing waterlogging.",
                 "Drainage Problems", ComplaintStatus.IN_PROGRESS, Priority.CRITICAL,
                 12.9121, 77.6446, "HSR Layout 27th Main", "Ward 18",
                 citizen.getId(), officer18.getId(), "BWSSB Drainage",
                 Instant.now().plus(1, ChronoUnit.DAYS), null);
 
-        // --- AWAITING CITIZEN VERIFICATION (4) ---
-        Complaint c11 = createComplaint("LED streetlight outage on 12th Main",
+        Complaint c11 = createComplaint("Asphalt rutting on Outer Ring Service Rd",
+                "Heavy bus lane asphalt damage.",
+                "Road Damage", ComplaintStatus.IN_PROGRESS, Priority.HIGH,
+                12.9580, 77.6520, "Bellandur Service Rd", "Ward 18",
+                citizen.getId(), officer18.getId(), "PWD Roads",
+                Instant.now().plus(2, ChronoUnit.DAYS), null);
+
+        // --- AWAITING CITIZEN VERIFICATION (5) ---
+        Complaint c12 = createComplaint("LED streetlight outage on 12th Main",
                 "Three consecutive streetlamps replaced and tested.",
                 "Streetlight Issues", ComplaintStatus.AWAITING_VERIFICATION, Priority.MEDIUM,
                 12.9750, 77.6380, "12th Main Rd, HAL 2nd Stage", "Ward 42",
                 citizen.getId(), officer42.getId(), "BESCOM Electrical",
                 Instant.now().plus(1, ChronoUnit.DAYS), null);
 
-        Complaint c12 = createComplaint("Water main valve leak at Malleswaram",
+        Complaint c13 = createComplaint("Water main valve leak at Malleswaram",
                 "Corroded valve replaced and pressure tested.",
                 "Water Leakage", ComplaintStatus.AWAITING_VERIFICATION, Priority.HIGH,
                 13.0031, 77.5643, "8th Cross, Malleswaram", "Ward 12",
                 citizen.getId(), officer42.getId(), "BWSSB Drainage",
                 Instant.now().plus(2, ChronoUnit.DAYS), null);
 
-        Complaint c13 = createComplaint("Road patch repair at Domlur Flyover",
+        Complaint c14 = createComplaint("Road patch repair at Domlur Flyover",
                 "Cold-mix bitumen applied and roller compacted.",
                 "Road Damage", ComplaintStatus.AWAITING_VERIFICATION, Priority.HIGH,
                 12.9609, 77.6387, "Domlur Service Road", "Ward 42",
                 citizen.getId(), officer42.getId(), "PWD Roads",
                 Instant.now().plus(1, ChronoUnit.DAYS), null);
 
-        Complaint c14 = createComplaint("Overflowing community bin at Sadashivanagar",
+        Complaint c15 = createComplaint("Overflowing community bin at Sadashivanagar",
                 "Cleared waste and installed covered twin bins.",
                 "Garbage and Waste", ComplaintStatus.AWAITING_VERIFICATION, Priority.MEDIUM,
                 13.0068, 77.5813, "Sankey Tank Road, Sadashivanagar", "Ward 12",
                 citizen.getId(), officer18.getId(), "SWM Solid Waste",
                 Instant.now().plus(2, ChronoUnit.DAYS), null);
 
-        // --- CLOSED / CITIZEN VERIFIED (4) ---
-        Complaint c15 = createComplaint("Broken footpath slabs near Metro Gate B",
-                "Pedestrian slabs replaced and leveled.",
+        Complaint c16 = createComplaint("Streetlight pole wiring fixed at Benson Town",
+                "Restored LED lamp illumination along main avenue.",
+                "Streetlight Issues", ComplaintStatus.AWAITING_VERIFICATION, Priority.MEDIUM,
+                12.9992, 77.6024, "Benson Cross Road", "Ward 7",
+                citizen.getId(), officer42.getId(), "BESCOM Electrical",
+                Instant.now().plus(1, ChronoUnit.DAYS), null);
+
+        // --- CLOSED / CITIZEN VERIFIED (14) -> Total = 30, Resolved = 19 ---
+        Complaint c17 = createComplaint("Pothole resurfaced near Metro Gate B",
+                "Damaged asphalt patched and leveled.",
                 "Road Damage", ComplaintStatus.CLOSED, Priority.MEDIUM,
                 12.9790, 77.6412, "Indiranagar Metro Gate B", "Ward 42",
                 citizen.getId(), officer42.getId(), "PWD Roads",
                 Instant.now().minus(2, ChronoUnit.DAYS), Instant.now().minus(1, ChronoUnit.DAYS));
 
-        Complaint c16 = createComplaint("Clogged storm drain at Ulsoor Lake Rd",
+        Complaint c18 = createComplaint("Clogged storm drain at Ulsoor Lake Rd",
                 "Desilted and jetted 80m of stormwater line.",
                 "Drainage Problems", ComplaintStatus.CLOSED, Priority.HIGH,
                 12.9817, 77.6190, "Ulsoor Lake Promenade", "Ward 3",
                 citizen.getId(), officer42.getId(), "BWSSB Drainage",
                 Instant.now().minus(4, ChronoUnit.DAYS), Instant.now().minus(2, ChronoUnit.DAYS));
 
-        Complaint c17 = createComplaint("Dark alley streetlamps at Frazer Town",
+        Complaint c19 = createComplaint("Dark alley streetlamps at Frazer Town",
                 "Installed 4 new 60W LED fixtures.",
                 "Streetlight Issues", ComplaintStatus.CLOSED, Priority.MEDIUM,
                 12.9968, 77.6130, "Coles Road, Frazer Town", "Ward 7",
                 citizen.getId(), officer18.getId(), "BESCOM Electrical",
                 Instant.now().minus(5, ChronoUnit.DAYS), Instant.now().minus(3, ChronoUnit.DAYS));
 
-        Complaint c18 = createComplaint("Sanitation cleanup at Shivajinagar Market",
+        Complaint c20 = createComplaint("Sanitation cleanup at Shivajinagar Market",
                 "Deep-cleaned and disinfected market lane.",
                 "Public Sanitation", ComplaintStatus.CLOSED, Priority.HIGH,
                 12.9857, 77.6057, "Russell Market Lane", "Ward 3",
                 citizen.getId(), officer42.getId(), "SWM Solid Waste",
                 Instant.now().minus(3, ChronoUnit.DAYS), Instant.now().minus(1, ChronoUnit.DAYS));
+
+        Complaint c21 = createComplaint("Pothole fixed at Cunningham Rd Junction",
+                "Fresh tarmac laid overnight.",
+                "Road Damage", ComplaintStatus.CLOSED, Priority.HIGH,
+                12.9865, 77.5960, "Cunningham Road", "Ward 3",
+                citizen.getId(), officer42.getId(), "PWD Roads",
+                Instant.now().minus(6, ChronoUnit.DAYS), Instant.now().minus(4, ChronoUnit.DAYS));
+
+        Complaint c22 = createComplaint("Garbage bin replacement at Basavanagudi",
+                "Installed twin segregated bins.",
+                "Garbage and Waste", ComplaintStatus.CLOSED, Priority.MEDIUM,
+                12.9420, 77.5738, "DVG Road, Basavanagudi", "Ward 12",
+                citizen.getId(), officer18.getId(), "SWM Solid Waste",
+                Instant.now().minus(7, ChronoUnit.DAYS), Instant.now().minus(5, ChronoUnit.DAYS));
+
+        Complaint c23 = createComplaint("Streetlight restored on Lavelle Road",
+                "Replaced burnt ballast with LED unit.",
+                "Streetlight Issues", ComplaintStatus.CLOSED, Priority.MEDIUM,
+                12.9718, 77.5985, "Lavelle Road", "Ward 3",
+                citizen.getId(), officer42.getId(), "BESCOM Electrical",
+                Instant.now().minus(8, ChronoUnit.DAYS), Instant.now().minus(6, ChronoUnit.DAYS));
+
+        Complaint c24 = createComplaint("Water leakage sealed at Rajajinagar 3rd Block",
+                "Main joint clamped and road dried.",
+                "Water Leakage", ComplaintStatus.CLOSED, Priority.HIGH,
+                12.9912, 77.5521, "Rajajinagar 3rd Block", "Ward 12",
+                citizen.getId(), officer42.getId(), "BWSSB Drainage",
+                Instant.now().minus(5, ChronoUnit.DAYS), Instant.now().minus(3, ChronoUnit.DAYS));
+
+        Complaint c25 = createComplaint("Road resurfacing at Koramangala 80ft Rd",
+                "Full lane asphalt patching completed.",
+                "Road Damage", ComplaintStatus.CLOSED, Priority.HIGH,
+                12.9380, 77.6265, "80 Feet Road, Koramangala", "Ward 18",
+                citizen.getId(), officer18.getId(), "PWD Roads",
+                Instant.now().minus(9, ChronoUnit.DAYS), Instant.now().minus(7, ChronoUnit.DAYS));
+
+        Complaint c26 = createComplaint("Storm drain grate cleared at JP Nagar",
+                "Removed silt and plastic blockage.",
+                "Drainage Problems", ComplaintStatus.CLOSED, Priority.MEDIUM,
+                12.9063, 77.5857, "JP Nagar 2nd Phase", "Ward 18",
+                citizen.getId(), officer18.getId(), "BWSSB Drainage",
+                Instant.now().minus(4, ChronoUnit.DAYS), Instant.now().minus(2, ChronoUnit.DAYS));
+
+        Complaint c27 = createComplaint("Waste clearance at Malleswaram 15th Cross",
+                "Morning compactor cleared backlog.",
+                "Garbage and Waste", ComplaintStatus.CLOSED, Priority.MEDIUM,
+                13.0055, 77.5690, "15th Cross, Malleswaram", "Ward 12",
+                citizen.getId(), officer42.getId(), "SWM Solid Waste",
+                Instant.now().minus(3, ChronoUnit.DAYS), Instant.now().minus(1, ChronoUnit.DAYS));
+
+        Complaint c28 = createComplaint("LED streetlamp installed at Cooke Town",
+                "New pole energized and verified.",
+                "Streetlight Issues", ComplaintStatus.CLOSED, Priority.LOW,
+                13.0022, 77.6225, "Cooke Town Main Rd", "Ward 7",
+                citizen.getId(), officer42.getId(), "BESCOM Electrical",
+                Instant.now().minus(10, ChronoUnit.DAYS), Instant.now().minus(8, ChronoUnit.DAYS));
+
+        Complaint c29 = createComplaint("Sanitation drive at Vijayanagar Metro",
+                "Cleared illegal dumping spot.",
+                "Public Sanitation", ComplaintStatus.CLOSED, Priority.MEDIUM,
+                12.9707, 77.5372, "Vijayanagar Chord Rd", "Ward 12",
+                citizen.getId(), officer18.getId(), "SWM Solid Waste",
+                Instant.now().minus(6, ChronoUnit.DAYS), Instant.now().minus(4, ChronoUnit.DAYS));
+
+        Complaint c30 = createComplaint("Curb drain repair at Richmond Circle",
+                "Rebuilt inlet and cleared grate.",
+                "Drainage Problems", ComplaintStatus.CLOSED, Priority.HIGH,
+                12.9668, 77.5992, "Richmond Circle", "Ward 7",
+                citizen.getId(), officer42.getId(), "BWSSB Drainage",
+                Instant.now().minus(5, ChronoUnit.DAYS), Instant.now().minus(3, ChronoUnit.DAYS));
+
+        // Seed strict category-matched real .jpg Before & After photos for ALL 30 complaints
+        List<Complaint> all = List.of(
+                c1, c2, c3, c4, c5, c6, c7, c8, c9, c10,
+                c11, c12, c13, c14, c15, c16, c17, c18, c19, c20,
+                c21, c22, c23, c24, c25, c26, c27, c28, c29, c30
+        );
+        for (Complaint c : all) {
+            String cat = c.getCategory().toLowerCase();
+            String beforeFile;
+            String afterFile;
+            if (cat.contains("waste") || cat.contains("sanitation")) {
+                beforeFile = "garbage-before.jpg";
+                afterFile = "garbage-after.jpg";
+            } else if (cat.contains("light")) {
+                beforeFile = "streetlight-before.jpg";
+                afterFile = "streetlight-after.jpg";
+            } else if (cat.contains("drain") || cat.contains("water")) {
+                beforeFile = "drain-before.jpg";
+                afterFile = "drain-after.jpg";
+            } else {
+                beforeFile = "pothole-before.jpg";
+                afterFile = "pothole-after.jpg";
+            }
+
+            if (c.getStatus() == ComplaintStatus.SUBMITTED) {
+                attachExistingPhoto(c.getId(), citizen.getId(), "report", beforeFile);
+            } else {
+                attachExistingPhoto(c.getId(), citizen.getId(), "before", beforeFile);
+                attachExistingPhoto(c.getId(), officer42.getId(), "after", afterFile);
+            }
+        }
 
         voteRepo.save(new CommunityVote(c1.getId(), citizen.getId()));
         voteRepo.save(new CommunityVote(c2.getId(), citizen.getId()));
@@ -200,11 +312,11 @@ public class DataSeeder implements CommandLineRunner {
         voteRepo.save(new CommunityVote(c7.getId(), citizen.getId()));
 
         notificationRepo.save(new Notification(
-                citizen.getId(), c11.getId(), "VERIFICATION",
-                "Repair completed for " + c11.getCode() + ". Please verify Before & After photos."));
-        notificationRepo.save(new Notification(
                 citizen.getId(), c12.getId(), "VERIFICATION",
                 "Repair completed for " + c12.getCode() + ". Please verify Before & After photos."));
+        notificationRepo.save(new Notification(
+                citizen.getId(), c13.getId(), "VERIFICATION",
+                "Repair completed for " + c13.getCode() + ". Please verify Before & After photos."));
         notificationRepo.save(new Notification(
                 officer42.getId(), c6.getId(), "ASSIGNMENT",
                 "Work order " + c6.getCode() + " in progress on MG Road."));
@@ -213,65 +325,6 @@ public class DataSeeder implements CommandLineRunner {
                 "New grievance " + c1.getCode() + " awaiting triage."));
 
         escalationScheduler.runEscalationCheck();
-
-        // Seed realistic complaint photographs (real .jpg photos + clean neutral/green SVGs, no red)
-        attachExistingPhoto(c1.getId(), citizen.getId(), "report", "pothole-before.jpg");
-        attachExistingPhoto(c2.getId(), citizen.getId(), "report", "garbage-before.jpg");
-        attachExistingPhoto(c3.getId(), citizen.getId(), "report", "pothole-before.jpg");
-        attachExistingPhoto(c4.getId(), citizen.getId(), "report", "drain-before.jpg");
-        attachExistingPhoto(c5.getId(), citizen.getId(), "report", "garbage-before.jpg");
-
-        // In-progress / Assigned complaints also have Before + After preview so comparison is never empty
-        attachExistingPhoto(c6.getId(), citizen.getId(), "before", "pothole-before.jpg");
-        seedNeutralRepairSvg(c6.getId(), officer42.getId(), "after", "pothole-after.svg",
-                "Road Resurfaced & Compacted", "MG Road, Trinity Circle (Ward 3)");
-
-        attachExistingPhoto(c7.getId(), citizen.getId(), "before", "drain-before.jpg");
-        seedNeutralRepairSvg(c7.getId(), officer18.getId(), "after", "drain-after.svg",
-                "Storm Drain Cleared & Flowing", "Koramangala 4th Block (Ward 18)");
-
-        attachExistingPhoto(c8.getId(), citizen.getId(), "before", "garbage-before.jpg");
-        attachExistingPhoto(c8.getId(), officer18.getId(), "after", "garbage-after.jpg");
-
-        seedNeutralBeforeSvg(c9.getId(), citizen.getId(), "before", "streetlight-before.svg",
-                "Unlit Streetlamp Pole", "Richmond Road, Park Gate (Ward 7)");
-        attachExistingPhoto(c9.getId(), officer42.getId(), "after", "streetlight-after.jpg");
-
-        attachExistingPhoto(c10.getId(), citizen.getId(), "before", "drain-before.jpg");
-        seedNeutralRepairSvg(c10.getId(), officer18.getId(), "after", "drain-after.svg",
-                "Manhole Cover Replaced", "HSR Layout 27th Main (Ward 18)");
-
-        // Awaiting Citizen Verification (4)
-        seedNeutralBeforeSvg(c11.getId(), citizen.getId(), "before", "streetlight-before.svg",
-                "Streetlight Outage on 12th Main", "HAL 2nd Stage, Ward 42");
-        attachExistingPhoto(c11.getId(), officer42.getId(), "after", "streetlight-after.jpg");
-
-        attachExistingPhoto(c12.getId(), citizen.getId(), "before", "drain-before.jpg");
-        seedNeutralRepairSvg(c12.getId(), officer42.getId(), "after", "drain-after.svg",
-                "Water Valve Sealed & Dry", "8th Cross, Malleswaram (Ward 12)");
-
-        attachExistingPhoto(c13.getId(), citizen.getId(), "before", "pothole-before.jpg");
-        seedNeutralRepairSvg(c13.getId(), officer42.getId(), "after", "pothole-after.svg",
-                "Domlur Road Patch Completed", "Domlur Service Road (Ward 42)");
-
-        attachExistingPhoto(c14.getId(), citizen.getId(), "before", "garbage-before.jpg");
-        attachExistingPhoto(c14.getId(), officer18.getId(), "after", "garbage-after.jpg");
-
-        // Closed / Citizen Verified (4)
-        attachExistingPhoto(c15.getId(), citizen.getId(), "before", "pothole-before.jpg");
-        seedNeutralRepairSvg(c15.getId(), officer42.getId(), "after", "pothole-after.svg",
-                "Footpath Slabs Leveled", "Indiranagar Metro Gate B (Ward 42)");
-
-        attachExistingPhoto(c16.getId(), citizen.getId(), "before", "drain-before.jpg");
-        seedNeutralRepairSvg(c16.getId(), officer42.getId(), "after", "drain-after.svg",
-                "Ulsoor Storm Drain Cleared", "Ulsoor Lake Promenade (Ward 3)");
-
-        seedNeutralBeforeSvg(c17.getId(), citizen.getId(), "before", "streetlight-before.svg",
-                "Dark Alley at Frazer Town", "Coles Road (Ward 7)");
-        attachExistingPhoto(c17.getId(), officer18.getId(), "after", "streetlight-after.jpg");
-
-        attachExistingPhoto(c18.getId(), citizen.getId(), "before", "garbage-before.jpg");
-        attachExistingPhoto(c18.getId(), officer42.getId(), "after", "garbage-after.jpg");
     }
 
     private void attachExistingPhoto(Long complaintId, Long userId, String type, String filename) {
@@ -281,89 +334,6 @@ public class DataSeeder implements CommandLineRunner {
         img.setType(type);
         img.setUploadedBy(userId);
         imageRepo.save(img);
-    }
-
-    private void seedNeutralBeforeSvg(Long complaintId, Long userId, String type, String filename,
-                                      String title, String subtitle) {
-        try {
-            Path dir = Paths.get("uploads").toAbsolutePath().normalize();
-            Files.createDirectories(dir);
-            Path target = dir.resolve(filename);
-            // Realistic dusk street with unlit streetlamp illustration (no text card)
-            String svg = """
-                    <svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
-                      <defs>
-                        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stop-color="#0F172A"/>
-                          <stop offset="100%" stop-color="#1E293B"/>
-                        </linearGradient>
-                      </defs>
-                      <rect width="800" height="310" fill="url(#sky)"/>
-                      <rect y="310" width="800" height="170" fill="#334155"/>
-                      <rect y="302" width="800" height="12" fill="#64748B"/>
-                      <line x1="0" y1="395" x2="800" y2="395" stroke="#94A3B8" stroke-width="4" stroke-dasharray="36 28"/>
-                      <rect x="60" y="190" width="110" height="112" rx="4" fill="#1E293B"/>
-                      <rect x="590" y="170" width="140" height="132" rx="4" fill="#1E293B"/>
-                      <rect x="386" y="80" width="12" height="225" fill="#475569"/>
-                      <path d="M392 84 Q420 74 455 88" stroke="#475569" stroke-width="8" fill="none" stroke-linecap="round"/>
-                      <rect x="442" y="84" width="34" height="12" rx="4" fill="#64748B"/>
-                    </svg>
-                    """;
-            Files.writeString(target, svg, StandardCharsets.UTF_8);
-            attachExistingPhoto(complaintId, userId, type, filename);
-        } catch (IOException ignored) {
-        }
-    }
-
-    private void seedNeutralRepairSvg(Long complaintId, Long userId, String type, String filename,
-                                      String title, String subtitle) {
-        try {
-            Path dir = Paths.get("uploads").toAbsolutePath().normalize();
-            Files.createDirectories(dir);
-            Path target = dir.resolve(filename);
-            boolean isDrain = filename.contains("drain");
-            String svg = isDrain ? """
-                    <svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
-                      <defs>
-                        <linearGradient id="day" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stop-color="#BAE6FD"/>
-                          <stop offset="100%" stop-color="#E0F2FE"/>
-                        </linearGradient>
-                      </defs>
-                      <rect width="800" height="220" fill="url(#day)"/>
-                      <circle cx="140" cy="190" r="65" fill="#16A36A" opacity="0.85"/>
-                      <circle cx="670" cy="185" r="75" fill="#16A36A" opacity="0.85"/>
-                      <rect y="220" width="800" height="90" fill="#CBD5E1"/>
-                      <rect y="310" width="800" height="18" fill="#94A3B8"/>
-                      <rect y="328" width="800" height="152" fill="#475569"/>
-                      <rect x="310" y="316" width="180" height="32" rx="4" fill="#1E293B"/>
-                      <line x1="330" y1="322" x2="330" y2="342" stroke="#64748B" stroke-width="5"/>
-                      <line x1="360" y1="322" x2="360" y2="342" stroke="#64748B" stroke-width="5"/>
-                      <line x1="390" y1="322" x2="390" y2="342" stroke="#64748B" stroke-width="5"/>
-                      <line x1="420" y1="322" x2="420" y2="342" stroke="#64748B" stroke-width="5"/>
-                      <line x1="450" y1="322" x2="450" y2="342" stroke="#64748B" stroke-width="5"/>
-                    </svg>
-                    """ : """
-                    <svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
-                      <defs>
-                        <linearGradient id="day" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stop-color="#BAE6FD"/>
-                          <stop offset="100%" stop-color="#E0F2FE"/>
-                        </linearGradient>
-                      </defs>
-                      <rect width="800" height="210" fill="url(#day)"/>
-                      <circle cx="130" cy="185" r="70" fill="#16A36A" opacity="0.85"/>
-                      <circle cx="650" cy="180" r="80" fill="#16A36A" opacity="0.85"/>
-                      <rect y="210" width="800" height="45" fill="#CBD5E1"/>
-                      <rect y="255" width="800" height="14" fill="#94A3B8"/>
-                      <rect y="269" width="800" height="211" fill="#475569"/>
-                      <line x1="0" y1="372" x2="800" y2="372" stroke="#F8FAFC" stroke-width="6" stroke-dasharray="48 36"/>
-                    </svg>
-                    """;
-            Files.writeString(target, svg, StandardCharsets.UTF_8);
-            attachExistingPhoto(complaintId, userId, type, filename);
-        } catch (IOException ignored) {
-        }
     }
 
     private Complaint createComplaint(

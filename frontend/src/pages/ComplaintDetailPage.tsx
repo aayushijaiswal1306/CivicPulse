@@ -50,7 +50,7 @@ export function ComplaintDetailPage() {
       : c.category.toLowerCase().includes('drain') || c.category.toLowerCase().includes('water')
       ? '/images/drain-before.jpg'
       : c.category.toLowerCase().includes('light')
-      ? '/api/files/streetlight-before.svg'
+      ? '/images/streetlight-before.jpg'
       : '/images/pothole-before.jpg';
 
   const fallbackAfter =
@@ -59,8 +59,8 @@ export function ComplaintDetailPage() {
       : c.category.toLowerCase().includes('light')
       ? '/images/streetlight-after.jpg'
       : c.category.toLowerCase().includes('drain') || c.category.toLowerCase().includes('water')
-      ? '/api/files/drain-after.svg'
-      : '/api/files/pothole-after.svg';
+      ? '/images/drain-after.jpg'
+      : '/images/pothole-after.jpg';
 
   const beforeImg = c.images.find((i) => i.type === 'before' || i.type === 'report')?.url || fallbackBefore;
   const afterImg = c.images.find((i) => i.type === 'after')?.url || fallbackAfter;
