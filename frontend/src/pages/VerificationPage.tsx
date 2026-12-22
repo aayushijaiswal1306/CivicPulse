@@ -59,8 +59,18 @@ export function VerificationPage() {
               </div>
             ) : (
               awaiting.map((c) => {
-                const beforeUrl = c.images.find((i) => i.type === 'before' || i.type === 'report')?.url;
-                const afterUrl = c.images.find((i) => i.type === 'after')?.url;
+                const fallbackBefore =
+                  c.category.toLowerCase().includes('waste') || c.category.toLowerCase().includes('sanitation')
+                    ? '/images/garbage-before.jpg'
+                    : c.category.toLowerCase().includes('drain') || c.category.toLowerCase().includes('water')
+                    ? '/images/drain-before.jpg'
+                    : '/images/pothole-before.jpg';
+                const fallbackAfter =
+                  c.category.toLowerCase().includes('light')
+                    ? '/images/streetlight-after.jpg'
+                    : '/images/garbage-after.jpg';
+                const beforeUrl = c.images.find((i) => i.type === 'before' || i.type === 'report')?.url || fallbackBefore;
+                const afterUrl = c.images.find((i) => i.type === 'after')?.url || fallbackAfter;
                 return (
                   <div key={c.id} className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">

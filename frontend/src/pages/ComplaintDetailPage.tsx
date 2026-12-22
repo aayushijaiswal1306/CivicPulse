@@ -44,8 +44,22 @@ export function ComplaintDetailPage() {
     );
   }
 
-  const beforeImg = c.images.find((i) => i.type === 'before' || i.type === 'report')?.url;
-  const afterImg = c.images.find((i) => i.type === 'after')?.url;
+  const fallbackBefore =
+    c.category.toLowerCase().includes('waste') || c.category.toLowerCase().includes('sanitation')
+      ? '/images/garbage-before.jpg'
+      : c.category.toLowerCase().includes('drain') || c.category.toLowerCase().includes('water')
+      ? '/images/drain-before.jpg'
+      : '/images/pothole-before.jpg';
+
+  const fallbackAfter =
+    c.category.toLowerCase().includes('waste') || c.category.toLowerCase().includes('sanitation')
+      ? '/images/garbage-after.jpg'
+      : c.category.toLowerCase().includes('light')
+      ? '/images/streetlight-after.jpg'
+      : '/images/garbage-after.jpg';
+
+  const beforeImg = c.images.find((i) => i.type === 'before' || i.type === 'report')?.url || fallbackBefore;
+  const afterImg = c.images.find((i) => i.type === 'after')?.url || fallbackAfter;
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">

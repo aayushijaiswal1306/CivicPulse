@@ -8,8 +8,6 @@ import type { ComplaintView } from '../types';
 import { StatusBadge, PriorityBadge } from '../components/StatusBadge';
 import { CardSkeleton } from '../components/Skeleton';
 
-const PAGE_SIZE = 6;
-
 export function ExplorePage() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -25,7 +23,6 @@ export function ExplorePage() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [sortBy, setSortBy] = useState<'newest' | 'votes'>('votes');
-  const [page, setPage] = useState(1);
 
   const { data: complaints = [], isLoading } = useQuery({
     queryKey: ['complaints-all'],
@@ -63,9 +60,6 @@ export function ExplorePage() {
         : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -87,20 +81,14 @@ export function ExplorePage() {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
           <input
             value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
+            onChange={(e) => setSearch(e.target.value)}
             placeholder="Search CP-####, ward, title..."
             className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm"
           />
         </div>
         <select
           value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setPage(1);
-          }}
+          onChange={(e) => setStatusFilter(e.target.value)}
           className="px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
         >
           <option value="ALL">All Statuses</option>
@@ -113,10 +101,7 @@ export function ExplorePage() {
         </select>
         <select
           value={categoryFilter}
-          onChange={(e) => {
-            setCategoryFilter(e.target.value);
-            setPage(1);
-          }}
+          onChange={(e) => setCategoryFilter(e.target.value)}
           className="px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
         >
           <option value="ALL">All Categories</option>
@@ -134,34 +119,32 @@ export function ExplorePage() {
         </select>
       </div>
 
-      {/* Cards */}
+      {/* Cards (Scrollable feed, verified & completed at bottom) */}
       {isLoading ? (
         <CardSkeleton count={6} />
-      ) : paged.length === 0 ? (
+      ) : filtered.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
           No complaints match your current filters.
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {paged.map((c, idx) => {
-            const thumb = c.images[0]?.url;
+          {filtered.map((c, idx) => {
+            const thumb = c.images[0]?.url || '/images/pothole-before.jpg';
             return (
               <div
                 key={c.id}
                 className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col justify-between shadow-xs hover:shadow-md transition-all"
               >
-                {thumb && (
-                  <Link to={`/complaints/${c.id}`} className="block h-40 overflow-hidden bg-slate-100">
-                    <img src={thumb} alt={c.title} className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
-                  </Link>
-                )}
+                <Link to={`/complaints/${c.id}`} className="block h-40 overflow-hidden bg-slate-100">
+                  <img src={thumb} alt={c.title} className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+                </Link>
 
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-mono font-bold text-[#1769D2]">{c.code}</span>
-                        {idx === 0 && page === 1 && sortBy === 'votes' && c.voteCount > 0 && (
+                        {idx === 0 && sortBy === 'votes' && c.voteCount > 0 && (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-amber-50 text-[#B47B00] px-2 py-0.5 rounded-full">
                             <Flame className="w-3 h-3" /> Top
                           </span>
@@ -215,25 +198,6 @@ export function ExplorePage() {
               </div>
             );
           })}
-        </div>
-      )}
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 pt-2">
-          {Array.from({ length: totalPages }).map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setPage(i + 1)}
-              className={`w-9 h-9 rounded-xl text-xs font-bold transition-colors ${
-                page === i + 1
-                  ? 'bg-[#0B2545] text-white'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              {i + 1}
-            </button>
-          ))}
         </div>
       )}
     </div>

@@ -214,78 +214,111 @@ public class DataSeeder implements CommandLineRunner {
 
         escalationScheduler.runEscalationCheck();
 
-        // Seed report + Before/After images
-        seedSampleImage(c1.getId(), citizen.getId(), "report", "seed-pothole-before.svg",
-                "#7F1D1D", "#DC2626", "BEFORE: Road Pothole Damage", "100 Feet Rd, Ward 42");
-        seedSampleImage(c2.getId(), citizen.getId(), "report", "seed-garbage-before.svg",
-                "#78350F", "#D97706", "BEFORE: Overflowing Dustbin", "Market Square, Ward 7");
-        seedSampleImage(c6.getId(), citizen.getId(), "report", "seed-mgroad-before.svg",
-                "#7F1D1D", "#EA580C", "BEFORE: Pothole on MG Road", "Trinity Circle, Ward 3");
+        // Seed realistic complaint photographs (real .jpg photos + clean neutral/green SVGs, no red)
+        attachExistingPhoto(c1.getId(), citizen.getId(), "report", "pothole-before.jpg");
+        attachExistingPhoto(c2.getId(), citizen.getId(), "report", "garbage-before.jpg");
+        attachExistingPhoto(c3.getId(), citizen.getId(), "report", "pothole-before.jpg");
+        attachExistingPhoto(c4.getId(), citizen.getId(), "report", "drain-before.jpg");
+        attachExistingPhoto(c5.getId(), citizen.getId(), "report", "garbage-before.jpg");
 
-        seedSampleImage(c11.getId(), citizen.getId(), "before", "seed-streetlight-before.svg",
-                "#1E293B", "#F59E0B", "BEFORE: Streetlight Outage", "Dark stretch at 12th Main");
-        seedSampleImage(c11.getId(), officer42.getId(), "after", "seed-streetlight-after.svg",
-                "#064E3B", "#16A36A", "AFTER: LED Fixture Restored", "3 LED lamps operational");
+        // In-progress / Assigned complaints also have Before + After preview so comparison is never empty
+        attachExistingPhoto(c6.getId(), citizen.getId(), "before", "pothole-before.jpg");
+        seedNeutralRepairSvg(c6.getId(), officer42.getId(), "after", "pothole-after.svg",
+                "Road Resurfaced & Compacted", "MG Road, Trinity Circle (Ward 3)");
 
-        seedSampleImage(c12.getId(), citizen.getId(), "before", "seed-water-before.svg",
-                "#1E3A8A", "#E5484D", "BEFORE: Water Valve Leak", "8th Cross, Malleswaram");
-        seedSampleImage(c12.getId(), officer42.getId(), "after", "seed-water-after.svg",
-                "#064E3B", "#16A36A", "AFTER: Valve Replaced & Sealed", "Zero leakage confirmed");
+        attachExistingPhoto(c7.getId(), citizen.getId(), "before", "drain-before.jpg");
+        seedNeutralRepairSvg(c7.getId(), officer18.getId(), "after", "drain-after.svg",
+                "Storm Drain Cleared & Flowing", "Koramangala 4th Block (Ward 18)");
 
-        seedSampleImage(c13.getId(), citizen.getId(), "before", "seed-domlur-before.svg",
-                "#7F1D1D", "#DC2626", "BEFORE: Domlur Road Crater", "Service Road, Ward 42");
-        seedSampleImage(c13.getId(), officer42.getId(), "after", "seed-domlur-after.svg",
-                "#0B2545", "#16A36A", "AFTER: Resurfaced Asphalt", "Roller compacted & smooth");
+        attachExistingPhoto(c8.getId(), citizen.getId(), "before", "garbage-before.jpg");
+        attachExistingPhoto(c8.getId(), officer18.getId(), "after", "garbage-after.jpg");
 
-        seedSampleImage(c14.getId(), citizen.getId(), "before", "seed-bin-before.svg",
-                "#78350F", "#F2A900", "BEFORE: Waste Pileup", "Sadashivanagar, Ward 12");
-        seedSampleImage(c14.getId(), officer18.getId(), "after", "seed-bin-after.svg",
-                "#064E3B", "#16A36A", "AFTER: Clean Twin Bins", "Area sanitized & cleared");
+        seedNeutralBeforeSvg(c9.getId(), citizen.getId(), "before", "streetlight-before.svg",
+                "Unlit Streetlamp Pole", "Richmond Road, Park Gate (Ward 7)");
+        attachExistingPhoto(c9.getId(), officer42.getId(), "after", "streetlight-after.jpg");
 
-        seedSampleImage(c15.getId(), citizen.getId(), "before", "seed-footpath-before.svg",
-                "#7C2D12", "#EA580C", "BEFORE: Broken Footpath Slabs", "Metro Gate B pedestrian path");
-        seedSampleImage(c15.getId(), officer42.getId(), "after", "seed-footpath-after.svg",
-                "#0B2545", "#16A36A", "AFTER: New Concrete Slabs", "Leveled & safe walkway");
+        attachExistingPhoto(c10.getId(), citizen.getId(), "before", "drain-before.jpg");
+        seedNeutralRepairSvg(c10.getId(), officer18.getId(), "after", "drain-after.svg",
+                "Manhole Cover Replaced", "HSR Layout 27th Main (Ward 18)");
 
-        seedSampleImage(c16.getId(), citizen.getId(), "before", "seed-drain-before.svg",
-                "#312E81", "#E5484D", "BEFORE: Clogged Storm Drain", "Ulsoor Lake Rd, Ward 3");
-        seedSampleImage(c16.getId(), officer42.getId(), "after", "seed-drain-after.svg",
-                "#064E3B", "#16A36A", "AFTER: Desilted & Flowing", "Jetting unit cleared line");
+        // Awaiting Citizen Verification (4)
+        seedNeutralBeforeSvg(c11.getId(), citizen.getId(), "before", "streetlight-before.svg",
+                "Streetlight Outage on 12th Main", "HAL 2nd Stage, Ward 42");
+        attachExistingPhoto(c11.getId(), officer42.getId(), "after", "streetlight-after.jpg");
+
+        attachExistingPhoto(c12.getId(), citizen.getId(), "before", "drain-before.jpg");
+        seedNeutralRepairSvg(c12.getId(), officer42.getId(), "after", "drain-after.svg",
+                "Water Valve Sealed & Dry", "8th Cross, Malleswaram (Ward 12)");
+
+        attachExistingPhoto(c13.getId(), citizen.getId(), "before", "pothole-before.jpg");
+        seedNeutralRepairSvg(c13.getId(), officer42.getId(), "after", "pothole-after.svg",
+                "Domlur Road Patch Completed", "Domlur Service Road (Ward 42)");
+
+        attachExistingPhoto(c14.getId(), citizen.getId(), "before", "garbage-before.jpg");
+        attachExistingPhoto(c14.getId(), officer18.getId(), "after", "garbage-after.jpg");
+
+        // Closed / Citizen Verified (4)
+        attachExistingPhoto(c15.getId(), citizen.getId(), "before", "pothole-before.jpg");
+        seedNeutralRepairSvg(c15.getId(), officer42.getId(), "after", "pothole-after.svg",
+                "Footpath Slabs Leveled", "Indiranagar Metro Gate B (Ward 42)");
+
+        attachExistingPhoto(c16.getId(), citizen.getId(), "before", "drain-before.jpg");
+        seedNeutralRepairSvg(c16.getId(), officer42.getId(), "after", "drain-after.svg",
+                "Ulsoor Storm Drain Cleared", "Ulsoor Lake Promenade (Ward 3)");
+
+        seedNeutralBeforeSvg(c17.getId(), citizen.getId(), "before", "streetlight-before.svg",
+                "Dark Alley at Frazer Town", "Coles Road (Ward 7)");
+        attachExistingPhoto(c17.getId(), officer18.getId(), "after", "streetlight-after.jpg");
+
+        attachExistingPhoto(c18.getId(), citizen.getId(), "before", "garbage-before.jpg");
+        attachExistingPhoto(c18.getId(), officer42.getId(), "after", "garbage-after.jpg");
     }
 
-    private void seedSampleImage(Long complaintId, Long userId, String type, String filename,
-                                 String bgStart, String accent, String title, String subtitle) {
+    private void attachExistingPhoto(Long complaintId, Long userId, String type, String filename) {
+        ComplaintImage img = new ComplaintImage();
+        img.setComplaintId(complaintId);
+        img.setUrl("/api/files/" + filename);
+        img.setType(type);
+        img.setUploadedBy(userId);
+        imageRepo.save(img);
+    }
+
+    private void seedNeutralBeforeSvg(Long complaintId, Long userId, String type, String filename,
+                                      String title, String subtitle) {
+        seedSvg(complaintId, userId, type, filename, "#334155", "#64748B", "BEFORE", title, subtitle);
+    }
+
+    private void seedNeutralRepairSvg(Long complaintId, Long userId, String type, String filename,
+                                      String title, String subtitle) {
+        seedSvg(complaintId, userId, type, filename, "#0F766E", "#16A36A", "AFTER", title, subtitle);
+    }
+
+    private void seedSvg(Long complaintId, Long userId, String type, String filename,
+                         String bgStart, String accent, String badge, String title, String subtitle) {
         try {
             Path dir = Paths.get("uploads").toAbsolutePath().normalize();
             Files.createDirectories(dir);
             Path target = dir.resolve(filename);
-            if (!Files.exists(target)) {
-                String svg = """
-                        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
-                          <defs>
-                            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                              <stop offset="0%%" stop-color="%s"/>
-                              <stop offset="100%%" stop-color="#0B2545"/>
-                            </linearGradient>
-                          </defs>
-                          <rect width="800" height="480" fill="url(#g)"/>
-                          <circle cx="680" cy="110" r="90" fill="%s" opacity="0.22"/>
-                          <rect x="60" y="300" width="680" height="90" rx="14" fill="#FFFFFF" opacity="0.1"/>
-                          <rect x="60" y="60" width="170" height="36" rx="18" fill="%s"/>
-                          <text x="145" y="83" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">%s</text>
-                          <text x="60" y="210" font-family="Arial, sans-serif" font-size="34" font-weight="bold" fill="#FFFFFF">%s</text>
-                          <text x="60" y="255" font-family="Arial, sans-serif" font-size="20" fill="#CBD5E1">%s</text>
-                          <text x="60" y="352" font-family="Arial, sans-serif" font-size="16" fill="#E2E8F0">CivicConnect Verified Evidence • Geo-Tagged Municipal Record</text>
-                        </svg>
-                        """.formatted(bgStart, accent, accent, type.toUpperCase(), title, subtitle);
-                Files.writeString(target, svg, StandardCharsets.UTF_8);
-            }
-            ComplaintImage img = new ComplaintImage();
-            img.setComplaintId(complaintId);
-            img.setUrl("/api/files/" + filename);
-            img.setType(type);
-            img.setUploadedBy(userId);
-            imageRepo.save(img);
+            String svg = """
+                    <svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+                      <defs>
+                        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%%" stop-color="%s"/>
+                          <stop offset="100%%" stop-color="#0B2545"/>
+                        </linearGradient>
+                      </defs>
+                      <rect width="800" height="480" fill="url(#g)"/>
+                      <circle cx="680" cy="110" r="90" fill="%s" opacity="0.22"/>
+                      <rect x="60" y="300" width="680" height="90" rx="14" fill="#FFFFFF" opacity="0.1"/>
+                      <rect x="60" y="60" width="160" height="36" rx="18" fill="%s"/>
+                      <text x="140" y="83" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">%s</text>
+                      <text x="60" y="210" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="#FFFFFF">%s</text>
+                      <text x="60" y="255" font-family="Arial, sans-serif" font-size="20" fill="#CBD5E1">%s</text>
+                      <text x="60" y="352" font-family="Arial, sans-serif" font-size="16" fill="#E2E8F0">CivicConnect Verified Evidence • Geo-Tagged Municipal Record</text>
+                    </svg>
+                    """.formatted(bgStart, accent, accent, badge, title, subtitle);
+            Files.writeString(target, svg, StandardCharsets.UTF_8);
+            attachExistingPhoto(complaintId, userId, type, filename);
         } catch (IOException ignored) {
         }
     }
