@@ -103,12 +103,34 @@ export interface NotificationItem {
   createdAt: string;
 }
 
+export interface DepartmentPerformance {
+  department: string;
+  total: number;
+  resolved: number;
+  pending: number;
+  rate: number;
+}
+
+export interface TrendPoint {
+  date: string;
+  reported: number;
+  resolved: number;
+}
+
 export interface AnalyticsSummary {
   total: number;
   closed: number;
+  pendingCount: number;
+  inProgressCount: number;
+  resolvedCount: number;
+  reopenedCount: number;
+  avgResolutionHours: number;
+  resolutionRate: number;
   byStatus: Record<string, number>;
   byCategory: Record<string, number>;
   byArea: Record<string, number>;
+  byDepartment: DepartmentPerformance[];
+  trends: TrendPoint[];
   monthly: Record<string, number>;
   recurring: Array<{
     area: string;

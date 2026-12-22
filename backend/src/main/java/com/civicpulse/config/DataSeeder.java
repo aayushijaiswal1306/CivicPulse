@@ -8,6 +8,11 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
@@ -16,6 +21,7 @@ public class DataSeeder implements CommandLineRunner {
 
     private final ProfileRepository profileRepo;
     private final ComplaintRepository complaintRepo;
+    private final ComplaintImageRepository imageRepo;
     private final CommunityVoteRepository voteRepo;
     private final NotificationRepository notificationRepo;
     private final PasswordEncoder passwordEncoder;
@@ -25,6 +31,7 @@ public class DataSeeder implements CommandLineRunner {
     public DataSeeder(
             ProfileRepository profileRepo,
             ComplaintRepository complaintRepo,
+            ComplaintImageRepository imageRepo,
             CommunityVoteRepository voteRepo,
             NotificationRepository notificationRepo,
             PasswordEncoder passwordEncoder,
@@ -32,6 +39,7 @@ public class DataSeeder implements CommandLineRunner {
             EscalationSchedulerService escalationScheduler) {
         this.profileRepo = profileRepo;
         this.complaintRepo = complaintRepo;
+        this.imageRepo = imageRepo;
         this.voteRepo = voteRepo;
         this.notificationRepo = notificationRepo;
         this.passwordEncoder = passwordEncoder;
@@ -129,6 +137,55 @@ public class DataSeeder implements CommandLineRunner {
 
         // Run escalation check on startup so overdue c3 is immediately flagged
         escalationScheduler.runEscalationCheck();
+
+        // Seed realistic Before & After SVG images in uploads/ for interactive comparison & map popups
+        seedSampleImage(c1.getId(), citizen.getId(), "report", "seed-pothole-before.svg",
+                "#7F1D1D", "#DC2626", "BEFORE: Road Pothole Damage", "100 Feet Rd, Ward 42");
+        seedSampleImage(c4.getId(), citizen.getId(), "before", "seed-streetlight-before.svg",
+                "#1E293B", "#F59E0B", "BEFORE: Streetlight Outage", "Dark stretch at 12th Main");
+        seedSampleImage(c4.getId(), officer42.getId(), "after", "seed-streetlight-after.svg",
+                "#064E3B", "#16A36A", "AFTER: LED Fixture Restored", "3 LED lamps operational");
+        seedSampleImage(c5.getId(), citizen.getId(), "before", "seed-footpath-before.svg",
+                "#7C2D12", "#EA580C", "BEFORE: Broken Footpath Slabs", "Metro Gate B pedestrian path");
+        seedSampleImage(c5.getId(), officer42.getId(), "after", "seed-footpath-after.svg",
+                "#0B2545", "#16A36A", "AFTER: New Concrete Slabs", "Leveled & safe walkway");
+    }
+
+    private void seedSampleImage(Long complaintId, Long userId, String type, String filename,
+                                 String bgStart, String accent, String title, String subtitle) {
+        try {
+            Path dir = Paths.get("uploads").toAbsolutePath().normalize();
+            Files.createDirectories(dir);
+            Path target = dir.resolve(filename);
+            if (!Files.exists(target)) {
+                String svg = """
+                        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+                          <defs>
+                            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                              <stop offset="0%%" stop-color="%s"/>
+                              <stop offset="100%%" stop-color="#0B2545"/>
+                            </linearGradient>
+                          </defs>
+                          <rect width="800" height="480" fill="url(#g)"/>
+                          <circle cx="680" cy="110" r="90" fill="%s" opacity="0.22"/>
+                          <rect x="60" y="300" width="680" height="90" rx="14" fill="#FFFFFF" opacity="0.1"/>
+                          <rect x="60" y="60" width="170" height="36" rx="18" fill="%s"/>
+                          <text x="145" y="83" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">%s</text>
+                          <text x="60" y="210" font-family="Arial, sans-serif" font-size="34" font-weight="bold" fill="#FFFFFF">%s</text>
+                          <text x="60" y="255" font-family="Arial, sans-serif" font-size="20" fill="#CBD5E1">%s</text>
+                          <text x="60" y="352" font-family="Arial, sans-serif" font-size="16" fill="#E2E8F0">CivicConnect Verified Evidence • Geo-Tagged Municipal Record</text>
+                        </svg>
+                        """.formatted(bgStart, accent, accent, type.toUpperCase(), title, subtitle);
+                Files.writeString(target, svg, StandardCharsets.UTF_8);
+            }
+            ComplaintImage img = new ComplaintImage();
+            img.setComplaintId(complaintId);
+            img.setUrl("/api/files/" + filename);
+            img.setType(type);
+            img.setUploadedBy(userId);
+            imageRepo.save(img);
+        } catch (IOException ignored) {
+        }
     }
 
     private Complaint createComplaint(

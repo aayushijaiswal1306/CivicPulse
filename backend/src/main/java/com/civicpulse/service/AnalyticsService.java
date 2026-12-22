@@ -5,6 +5,8 @@ import com.civicpulse.entity.ComplaintStatus;
 import com.civicpulse.repository.ComplaintRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -15,6 +17,7 @@ public class AnalyticsService {
 
     private final ComplaintRepository complaintRepo;
     private static final DateTimeFormatter MONTH_FMT = DateTimeFormatter.ofPattern("yyyy-MM").withZone(ZoneId.systemDefault());
+    private static final DateTimeFormatter DAY_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.systemDefault());
 
     public AnalyticsService(ComplaintRepository complaintRepo) {
         this.complaintRepo = complaintRepo;
@@ -35,7 +38,71 @@ public class AnalyticsService {
         Map<String, Long> monthly = new TreeMap<>(all.stream()
                 .collect(Collectors.groupingBy(c -> MONTH_FMT.format(c.getCreatedAt()), Collectors.counting())));
 
-        // Recurring problem detection: group by area + category where count >= 2
+        long pendingCount = byStatus.getOrDefault(ComplaintStatus.SUBMITTED.name(), 0L)
+                + byStatus.getOrDefault(ComplaintStatus.UNDER_REVIEW.name(), 0L)
+                + byStatus.getOrDefault(ComplaintStatus.ASSIGNED.name(), 0L)
+                + byStatus.getOrDefault(ComplaintStatus.REOPENED.name(), 0L);
+        long inProgressCount = byStatus.getOrDefault(ComplaintStatus.IN_PROGRESS.name(), 0L);
+        long resolvedCount = byStatus.getOrDefault(ComplaintStatus.AWAITING_VERIFICATION.name(), 0L)
+                + byStatus.getOrDefault(ComplaintStatus.CLOSED.name(), 0L);
+        long reopenedCount = byStatus.getOrDefault(ComplaintStatus.REOPENED.name(), 0L);
+
+        double avgResolutionHours = all.stream()
+                .filter(c -> c.getClosedAt() != null && c.getCreatedAt() != null)
+                .mapToDouble(c -> Math.max(1.0, Duration.between(c.getCreatedAt(), c.getClosedAt()).toMinutes() / 60.0))
+                .average()
+                .orElse(0.0);
+
+        double resolutionRate = all.isEmpty() ? 0.0 : (resolvedCount * 100.0) / all.size();
+
+        List<Map<String, Object>> byDepartment = all.stream()
+                .filter(c -> c.getDepartment() != null && !c.getDepartment().isBlank())
+                .collect(Collectors.groupingBy(Complaint::getDepartment))
+                .entrySet().stream()
+                .map(e -> {
+                    List<Complaint> deptList = e.getValue();
+                    long deptResolved = deptList.stream()
+                            .filter(c -> c.getStatus() == ComplaintStatus.CLOSED || c.getStatus() == ComplaintStatus.AWAITING_VERIFICATION)
+                            .count();
+                    long deptPending = deptList.size() - deptResolved;
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("department", e.getKey());
+                    m.put("total", deptList.size());
+                    m.put("resolved", deptResolved);
+                    m.put("pending", deptPending);
+                    m.put("rate", deptList.isEmpty() ? 0 : Math.round((deptResolved * 100.0) / deptList.size()));
+                    return m;
+                })
+                .sorted((a, b) -> Integer.compare((Integer) b.get("total"), (Integer) a.get("total")))
+                .toList();
+
+        Map<String, long[]> dailyCounts = new TreeMap<>();
+        LocalDate today = LocalDate.now();
+        for (int i = 89; i >= 0; i--) {
+            dailyCounts.put(today.minusDays(i).toString(), new long[]{0L, 0L});
+        }
+        for (Complaint c : all) {
+            String createdDay = DAY_FMT.format(c.getCreatedAt());
+            if (dailyCounts.containsKey(createdDay)) {
+                dailyCounts.get(createdDay)[0]++;
+            }
+            if (c.getClosedAt() != null) {
+                String closedDay = DAY_FMT.format(c.getClosedAt());
+                if (dailyCounts.containsKey(closedDay)) {
+                    dailyCounts.get(closedDay)[1]++;
+                }
+            }
+        }
+        List<Map<String, Object>> trends = dailyCounts.entrySet().stream()
+                .map(e -> {
+                    Map<String, Object> point = new LinkedHashMap<>();
+                    point.put("date", e.getKey());
+                    point.put("reported", e.getValue()[0]);
+                    point.put("resolved", e.getValue()[1]);
+                    return point;
+                })
+                .toList();
+
         List<Map<String, Object>> recurring = all.stream()
                 .collect(Collectors.groupingBy(c -> c.getArea() + "||" + c.getCategory()))
                 .entrySet().stream()
@@ -57,9 +124,17 @@ public class AnalyticsService {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("total", all.size());
         result.put("closed", byStatus.getOrDefault(ComplaintStatus.CLOSED.name(), 0L));
+        result.put("pendingCount", pendingCount);
+        result.put("inProgressCount", inProgressCount);
+        result.put("resolvedCount", resolvedCount);
+        result.put("reopenedCount", reopenedCount);
+        result.put("avgResolutionHours", Math.round(avgResolutionHours * 10.0) / 10.0);
+        result.put("resolutionRate", Math.round(resolutionRate * 10.0) / 10.0);
         result.put("byStatus", byStatus);
         result.put("byCategory", byCategory);
         result.put("byArea", byArea);
+        result.put("byDepartment", byDepartment);
+        result.put("trends", trends);
         result.put("monthly", monthly);
         result.put("recurring", recurring);
         return result;

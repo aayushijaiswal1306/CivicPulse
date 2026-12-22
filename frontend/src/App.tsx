@@ -1,18 +1,21 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { Navbar } from './components/Navbar';
+import { AppShell } from './components/AppShell';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { ReportPage } from './pages/ReportPage';
 import { ExplorePage } from './pages/ExplorePage';
+import { MapViewPage } from './pages/MapViewPage';
 import { ComplaintDetailPage } from './pages/ComplaintDetailPage';
 import { CitizenDashboardPage } from './pages/CitizenDashboardPage';
 import { AdminDeskPage } from './pages/AdminDeskPage';
+import { AdminAnalyticsPage } from './pages/AdminAnalyticsPage';
 import { OfficerDeskPage } from './pages/OfficerDeskPage';
 import { TrackPage } from './pages/TrackPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { DraftsPage } from './pages/DraftsPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { AboutPage } from './pages/AboutPage';
 import type { Role } from './types';
 
@@ -31,49 +34,75 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
-          <Navbar />
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/report" element={<ReportPage />} />
-            <Route path="/explore" element={<ExplorePage />} />
-            <Route path="/complaints/:id" element={<ComplaintDetailPage />} />
-            <Route path="/track" element={<TrackPage />} />
-            <Route path="/drafts" element={<DraftsPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route
-              path="/dashboard"
-              element={
-                <RequireRole>
-                  <CitizenDashboardPage />
-                </RequireRole>
-              }
-            />
-            <Route
-              path="/notifications"
-              element={
-                <RequireRole>
-                  <NotificationsPage />
-                </RequireRole>
-              }
-            />
-            <Route
-              path="/admin"
-              element={
-                <RequireRole role="MUNICIPAL_OFFICER">
-                  <AdminDeskPage />
-                </RequireRole>
-              }
-            />
-            <Route
-              path="/officer"
-              element={
-                <RequireRole role="FIELD_OFFICER">
-                  <OfficerDeskPage />
-                </RequireRole>
-              }
-            />
-          </Routes>
+          <AppShell>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/report" element={<ReportPage />} />
+              <Route path="/explore" element={<ExplorePage />} />
+              <Route path="/map" element={<MapViewPage />} />
+              <Route path="/complaints/:id" element={<ComplaintDetailPage />} />
+              <Route path="/track" element={<TrackPage />} />
+              <Route path="/drafts" element={<DraftsPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route
+                path="/dashboard"
+                element={
+                  <RequireRole>
+                    <CitizenDashboardPage />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/my-complaints"
+                element={
+                  <RequireRole>
+                    <CitizenDashboardPage />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <RequireRole>
+                    <ProfilePage />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/notifications"
+                element={
+                  <RequireRole>
+                    <NotificationsPage />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <RequireRole role="MUNICIPAL_OFFICER">
+                    <AdminDeskPage />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/analytics"
+                element={
+                  <RequireRole role="MUNICIPAL_OFFICER">
+                    <AdminAnalyticsPage />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/officer"
+                element={
+                  <RequireRole role="FIELD_OFFICER">
+                    <OfficerDeskPage />
+                  </RequireRole>
+                }
+              />
+            </Routes>
+          </AppShell>
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>

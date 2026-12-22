@@ -23,10 +23,10 @@ export function TrackPage() {
   };
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-10 space-y-6">
+    <div className="max-w-xl mx-auto py-4 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Track Complaint</h1>
-        <p className="text-sm text-slate-600 mt-1">Enter your unique CP-#### code to check live status.</p>
+        <h1 className="text-2xl font-extrabold text-[#172B4D]">Track Complaint</h1>
+        <p className="text-sm text-slate-500 mt-1">Enter your unique CP-#### code to check live status &amp; timeline.</p>
       </div>
 
       <form onSubmit={handleTrack} className="flex gap-2">
@@ -35,28 +35,28 @@ export function TrackPage() {
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder="e.g., CP-1040"
-          className="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-sm font-mono uppercase"
+          className="flex-1 px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm font-mono uppercase"
         />
         <button
           type="submit"
-          className="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl bg-[#13845B] text-white font-semibold text-sm min-h-[44px]"
+          className="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl bg-[#1769D2] hover:bg-[#1458b3] text-white font-semibold text-sm min-h-[44px]"
         >
           <Search className="w-4 h-4" /> Track
         </button>
       </form>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-[#E5484D]">{error}</p>}
 
       {result && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
-            <span className="font-mono font-bold text-[#13845B]">{result.code}</span>
+            <span className="font-mono font-bold text-[#1769D2]">{result.code}</span>
             <StatusBadge status={result.status} />
           </div>
-          <h2 className="font-bold text-lg text-slate-900">{result.title}</h2>
+          <h2 className="font-bold text-lg text-[#172B4D]">{result.title}</h2>
           <p className="text-sm text-slate-600">{result.address} ({result.area})</p>
-          <Link to={`/complaints/${result.id}`} className="inline-block text-sm font-semibold text-[#13845B] hover:underline">
-            View Full Timeline & Evidence →
+          <Link to={`/complaints/${result.id}`} className="inline-block text-sm font-semibold text-[#1769D2] hover:underline">
+            View 6-Stage Timeline &amp; Evidence →
           </Link>
         </div>
       )}

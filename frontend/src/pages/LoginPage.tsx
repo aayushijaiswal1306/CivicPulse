@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Shield, Wrench, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { Leaf, Shield, Wrench, User } from 'lucide-react';
+import { CivicConnectLogo } from '../components/CivicConnectLogo';
 
 export function LoginPage() {
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -53,13 +54,13 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        <div className="flex items-center gap-2 text-[#13845B] font-bold text-xl mb-2">
-          <Leaf className="w-6 h-6" /> CivicPulse Portal
+    <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center py-8">
+      <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
+        <div className="mb-5">
+          <CivicConnectLogo variant="dark" />
         </div>
         <p className="text-sm text-slate-600 mb-6">
-          Sign in to access your Citizen, Municipal Admin, or Field Officer desk.
+          Sign in to access your Citizen, Municipal Administrator, or Field Officer workspace.
         </p>
 
         <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl mb-6">
@@ -67,7 +68,7 @@ export function LoginPage() {
             type="button"
             onClick={() => setMode('login')}
             className={`py-2.5 rounded-lg text-sm font-semibold transition-colors ${
-              mode === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+              mode === 'login' ? 'bg-[#0B2545] text-white shadow-xs' : 'text-slate-600'
             }`}
           >
             Sign In
@@ -76,7 +77,7 @@ export function LoginPage() {
             type="button"
             onClick={() => setMode('register')}
             className={`py-2.5 rounded-lg text-sm font-semibold transition-colors ${
-              mode === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+              mode === 'register' ? 'bg-[#0B2545] text-white shadow-xs' : 'text-slate-600'
             }`}
           >
             Register Citizen
@@ -84,7 +85,7 @@ export function LoginPage() {
         </div>
 
         {error && (
-          <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+          <div className="mb-4 p-3 rounded-xl bg-red-50 border border-[#E5484D]/30 text-[#E5484D] text-sm">
             {error}
           </div>
         )}
@@ -93,31 +94,31 @@ export function LoginPage() {
           {mode === 'register' && (
             <>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+                <label className="block text-xs font-semibold text-[#172B4D] mb-1">Full Name</label>
                 <input
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
                   placeholder="Aarav Sharma"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Phone</label>
+                  <label className="block text-xs font-semibold text-[#172B4D] mb-1">Phone</label>
                   <input
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
                     placeholder="+91-98..."
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Ward</label>
+                  <label className="block text-xs font-semibold text-[#172B4D] mb-1">Ward</label>
                   <input
                     value={ward}
                     onChange={(e) => setWard(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
                     placeholder="Ward 42"
                   />
                 </div>
@@ -126,26 +127,26 @@ export function LoginPage() {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+            <label className="block text-xs font-semibold text-[#172B4D] mb-1">Email</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
               placeholder="you@civicpulse.org"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+            <label className="block text-xs font-semibold text-[#172B4D] mb-1">Password</label>
             <input
               type="password"
               required
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
               placeholder="••••••••"
             />
           </div>
@@ -153,7 +154,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="w-full py-3 rounded-xl bg-[#13845B] hover:bg-[#0f6b49] text-white font-bold text-sm min-h-[44px] disabled:opacity-60"
+            className="w-full py-3 rounded-xl bg-[#1769D2] hover:bg-[#1458b3] text-white font-bold text-sm min-h-[44px] transition-colors disabled:opacity-60"
           >
             {busy ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Citizen Account'}
           </button>
@@ -165,26 +166,26 @@ export function LoginPage() {
             <button
               type="button"
               onClick={() => quickLogin('citizen@civicpulse.org', 'Citizen@123')}
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs font-semibold hover:bg-emerald-100 min-h-[44px]"
+              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-[#16A36A]/30 bg-emerald-50 text-[#0B2545] text-xs font-semibold hover:bg-emerald-100 min-h-[44px]"
             >
-              <span className="flex items-center gap-2"><User className="w-4 h-4" /> Citizen Demo</span>
-              <span>citizen@civicpulse.org</span>
+              <span className="flex items-center gap-2"><User className="w-4 h-4 text-[#16A36A]" /> Citizen Demo</span>
+              <span className="text-slate-500">citizen@civicpulse.org</span>
             </button>
             <button
               type="button"
               onClick={() => quickLogin('admin@civicpulse.org', 'Admin@123')}
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-blue-200 bg-blue-50 text-blue-900 text-xs font-semibold hover:bg-blue-100 min-h-[44px]"
+              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-[#1769D2]/30 bg-blue-50 text-[#0B2545] text-xs font-semibold hover:bg-blue-100 min-h-[44px]"
             >
-              <span className="flex items-center gap-2"><Shield className="w-4 h-4" /> Municipal Admin HQ</span>
-              <span>admin@civicpulse.org</span>
+              <span className="flex items-center gap-2"><Shield className="w-4 h-4 text-[#1769D2]" /> Municipal Admin</span>
+              <span className="text-slate-500">admin@civicpulse.org</span>
             </button>
             <button
               type="button"
               onClick={() => quickLogin('officer.ward42@civicpulse.org', 'Officer@123')}
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-orange-200 bg-orange-50 text-orange-900 text-xs font-semibold hover:bg-orange-100 min-h-[44px]"
+              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-[#F2A900]/40 bg-amber-50 text-[#0B2545] text-xs font-semibold hover:bg-amber-100 min-h-[44px]"
             >
-              <span className="flex items-center gap-2"><Wrench className="w-4 h-4" /> Field Officer (Ward 42)</span>
-              <span>officer.ward42@civicpulse.org</span>
+              <span className="flex items-center gap-2"><Wrench className="w-4 h-4 text-[#B47B00]" /> Field Officer (Ward 42)</span>
+              <span className="text-slate-500">officer.ward42@civicpulse.org</span>
             </button>
           </div>
         </div>

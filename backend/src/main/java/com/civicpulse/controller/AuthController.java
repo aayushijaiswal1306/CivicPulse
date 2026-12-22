@@ -6,6 +6,7 @@ import com.civicpulse.entity.Role;
 import com.civicpulse.repository.ProfileRepository;
 import com.civicpulse.security.JwtService;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -66,6 +67,25 @@ public class AuthController {
     @GetMapping("/officers")
     public List<UserSummary> listFieldOfficers() {
         return profileRepo.findByRole(Role.FIELD_OFFICER).stream()
+                .map(this::toSummary)
+                .toList();
+    }
+
+    @PutMapping("/profile")
+    @PreAuthorize("isAuthenticated()")
+    public UserSummary updateProfile(
+            @Valid @RequestBody UpdateProfileRequest req,
+            @AuthenticationPrincipal Profile profile) {
+        profile.setName(req.name());
+        if (req.phone() != null) profile.setPhone(req.phone());
+        if (req.ward() != null) profile.setWard(req.ward());
+        return toSummary(profileRepo.save(profile));
+    }
+
+    @GetMapping("/users")
+    @PreAuthorize("hasRole('MUNICIPAL_OFFICER')")
+    public List<UserSummary> listAllUsers() {
+        return profileRepo.findAll().stream()
                 .map(this::toSummary)
                 .toList();
     }

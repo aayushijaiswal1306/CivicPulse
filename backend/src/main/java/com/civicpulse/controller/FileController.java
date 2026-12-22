@@ -47,7 +47,9 @@ public class FileController {
     @GetMapping("/{filename:.+}")
     public ResponseEntity<Resource> serve(@PathVariable String filename) throws IOException {
         Resource resource = storageService.loadAsResource(filename);
-        String contentType = Files.probeContentType(Paths.get(resource.getURI()));
+        String contentType = filename.toLowerCase().endsWith(".svg")
+                ? "image/svg+xml"
+                : Files.probeContentType(Paths.get(resource.getURI()));
         if (contentType == null) {
             contentType = MediaType.APPLICATION_OCTET_STREAM_VALUE;
         }

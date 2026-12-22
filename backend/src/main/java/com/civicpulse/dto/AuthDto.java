@@ -33,4 +33,10 @@ public class AuthDto {
             Role role,
             String ward
     ) {}
+
+    public record UpdateProfileRequest(
+            @NotBlank String name,
+            String phone,
+            String ward
+    ) {}
 }
