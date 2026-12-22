@@ -13,6 +13,8 @@ import { AdminDeskPage } from './pages/AdminDeskPage';
 import { AdminAnalyticsPage } from './pages/AdminAnalyticsPage';
 import { OfficerDeskPage } from './pages/OfficerDeskPage';
 import { TrackPage } from './pages/TrackPage';
+import { CommunityVotingPage } from './pages/CommunityVotingPage';
+import { VerificationPage } from './pages/VerificationPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { DraftsPage } from './pages/DraftsPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -43,6 +45,8 @@ export function App() {
               <Route path="/map" element={<MapViewPage />} />
               <Route path="/complaints/:id" element={<ComplaintDetailPage />} />
               <Route path="/track" element={<TrackPage />} />
+              <Route path="/voting" element={<CommunityVotingPage />} />
+              <Route path="/verification" element={<VerificationPage />} />
               <Route path="/drafts" element={<DraftsPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route

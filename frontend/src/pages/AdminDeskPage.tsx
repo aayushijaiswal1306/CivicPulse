@@ -11,6 +11,8 @@ const DEPARTMENTS = ['PWD Roads', 'SWM Solid Waste', 'BESCOM Electrical', 'BWSSB
 export function AdminDeskPage() {
   const qc = useQueryClient();
   const [dispatchTarget, setDispatchTarget] = useState<ComplaintView | null>(null);
+  const [rejectTarget, setRejectTarget] = useState<ComplaintView | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
   const [department, setDepartment] = useState(DEPARTMENTS[0]);
   const [fieldOfficerId, setFieldOfficerId] = useState<number>(0);
   const [priority, setPriority] = useState<Priority>('HIGH');
@@ -50,6 +52,22 @@ export function AdminDeskPage() {
   const runEscalationMutation = useMutation({
     mutationFn: () => apiFetch('/escalations/run', { method: 'POST' }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-escalations'] })
+  });
+
+  const rejectMutation = useMutation({
+    mutationFn: () => {
+      if (!rejectTarget) throw new Error('No target');
+      return apiFetch(`/complaints/${rejectTarget.id}/reject`, {
+        method: 'POST',
+        body: JSON.stringify({ reason: rejectReason })
+      });
+    },
+    onSuccess: () => {
+      setRejectTarget(null);
+      setRejectReason('');
+      qc.invalidateQueries({ queryKey: ['admin-unassigned'] });
+      qc.invalidateQueries({ queryKey: ['analytics-summary'] });
+    }
   });
 
   return (
@@ -98,15 +116,23 @@ export function AdminDeskPage() {
                   </Link>
                   <p className="text-xs text-slate-500 mt-1">{c.area} • {c.category}</p>
                 </div>
-                <button
-                  onClick={() => {
-                    setDispatchTarget(c);
-                    if (officers[0]) setFieldOfficerId(officers[0].id);
-                  }}
-                  className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#1769D2] hover:bg-[#1458b3] text-white font-bold text-xs min-h-[44px]"
-                >
-                  <Send className="w-3.5 h-3.5" /> Dispatch Squad
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => {
+                      setDispatchTarget(c);
+                      if (officers[0]) setFieldOfficerId(officers[0].id);
+                    }}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#1769D2] hover:bg-[#1458b3] text-white font-bold text-xs min-h-[44px]"
+                  >
+                    <Send className="w-3.5 h-3.5" /> Dispatch
+                  </button>
+                  <button
+                    onClick={() => setRejectTarget(c)}
+                    className="px-3.5 py-2.5 rounded-xl border border-[#E5484D]/40 text-[#E5484D] hover:bg-red-50 font-bold text-xs min-h-[44px]"
+                  >
+                    Reject
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -207,6 +233,35 @@ export function AdminDeskPage() {
               className="w-full py-3 rounded-xl bg-[#1769D2] hover:bg-[#1458b3] text-white font-bold text-sm min-h-[44px]"
             >
               {assignMutation.isPending ? 'Dispatching...' : 'Confirm & Dispatch'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Reject Modal */}
+      {rejectTarget && (
+        <div className="fixed inset-0 z-50 bg-[#0B2545]/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-lg text-[#172B4D]">Reject Complaint ({rejectTarget.code})</h3>
+              <button onClick={() => setRejectTarget(null)} className="p-1 text-slate-500">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <textarea
+              required
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              placeholder="Provide reason for rejection (e.g., Duplicate report, insufficient evidence)..."
+              rows={3}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+            />
+            <button
+              onClick={() => rejectMutation.mutate()}
+              disabled={!rejectReason.trim() || rejectMutation.isPending}
+              className="w-full py-3 rounded-xl bg-[#E5484D] hover:bg-[#c9383d] text-white font-bold text-sm min-h-[44px] disabled:opacity-50"
+            >
+              {rejectMutation.isPending ? 'Rejecting...' : 'Confirm Reject & Notify Citizen'}
             </button>
           </div>
         </div>

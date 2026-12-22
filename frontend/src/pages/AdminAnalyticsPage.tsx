@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
-  FileText, Clock, Wrench, CheckCircle2, Timer, TrendingUp, Users
+  FileText, Clock, Wrench, CheckCircle2, Timer, TrendingUp, Users, Flame
 } from 'lucide-react';
+import { MapContainer, TileLayer, CircleMarker, Popup } from 'react-leaflet';
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend,
   PieChart, Pie, Cell, BarChart, Bar
@@ -271,6 +272,60 @@ export function AdminAnalyticsPage() {
             </table>
           </div>
         </div>
+      </div>
+
+      {/* Recurring Problem Detection & Hotspot Map */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+        <div>
+          <h2 className="font-bold text-[#172B4D] text-base flex items-center gap-2">
+            <Flame className="w-5 h-5 text-[#E5484D]" /> Recurring Problem Detection &amp; Hotspots ({analytics.recurring.length})
+          </h2>
+          <p className="text-xs text-slate-500">Repeated complaints grouped by area and category</p>
+        </div>
+
+        {analytics.recurring.length === 0 ? (
+          <p className="text-sm text-slate-500">No recurring hotspots detected yet.</p>
+        ) : (
+          <div className="grid lg:grid-cols-2 gap-5">
+            <div className="h-64 rounded-xl overflow-hidden border border-slate-200">
+              <MapContainer center={[12.9716, 77.5946]} zoom={12} className="h-full w-full z-0">
+                <TileLayer
+                  attribution="&copy; OpenStreetMap"
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                />
+                {analytics.recurring.map((r, i) => (
+                  <CircleMarker
+                    key={i}
+                    center={[r.lat || 12.9716, r.lng || 77.5946]}
+                    radius={10 + r.count * 2}
+                    pathOptions={{ color: '#E5484D', fillColor: '#E5484D', fillOpacity: 0.45 }}
+                  >
+                    <Popup>
+                      <div className="text-xs">
+                        <p className="font-bold">{r.area} — {r.category}</p>
+                        <p>{r.count} repeated complaints</p>
+                      </div>
+                    </Popup>
+                  </CircleMarker>
+                ))}
+              </MapContainer>
+            </div>
+
+            <div className="space-y-2.5">
+              {analytics.recurring.map((r, i) => (
+                <div key={i} className="p-3.5 rounded-xl bg-red-50/60 border border-[#E5484D]/20 flex items-center justify-between">
+                  <div>
+                    <p className="font-bold text-sm text-[#172B4D]">{r.area}</p>
+                    <p className="text-xs text-slate-600">{r.category}</p>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-[#E5484D] text-white text-xs font-bold">
+                    {r.count} Reports
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

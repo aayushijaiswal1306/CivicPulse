@@ -178,6 +178,22 @@ public class ComplaintService {
     }
 
     @Transactional
+    public ComplaintView reject(Long complaintId, RejectRequest req, Profile admin) {
+        Complaint c = complaintRepo.findById(complaintId)
+                .orElseThrow(() -> new IllegalArgumentException("Complaint not found"));
+        c.setStatus(ComplaintStatus.CLOSED);
+        c.setClosedAt(Instant.now());
+        c.setRejectionReason(req.reason());
+        complaintRepo.save(c);
+
+        notificationRepo.save(new Notification(
+                c.getCitizenId(), c.getId(), "STATUS_UPDATE",
+                "Your complaint " + c.getCode() + " was closed/rejected by Admin: " + req.reason()
+        ));
+        return toView(c, admin.getId());
+    }
+
+    @Transactional
     public ComplaintView mobilize(Long complaintId, MobilizeRequest req, Profile officer) {
         Complaint c = complaintRepo.findById(complaintId)
                 .orElseThrow(() -> new IllegalArgumentException("Complaint not found"));

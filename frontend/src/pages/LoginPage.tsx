@@ -11,6 +11,7 @@ export function LoginPage() {
   const [phone, setPhone] = useState('');
   const [ward, setWard] = useState('Ward 42');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -26,6 +27,10 @@ export function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (mode === 'register' && password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
     setBusy(true);
     try {
       const u =
@@ -150,6 +155,21 @@ export function LoginPage() {
               placeholder="••••••••"
             />
           </div>
+
+          {mode === 'register' && (
+            <div>
+              <label className="block text-xs font-semibold text-[#172B4D] mb-1">Confirm Password</label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1769D2]"
+                placeholder="••••••••"
+              />
+            </div>
+          )}
 
           <button
             type="submit"

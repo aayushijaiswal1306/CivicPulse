@@ -151,6 +151,7 @@ export interface OfflineDraft {
   area: string;
   lat: number;
   lng: number;
-  syncStatus: 'PENDING' | 'SYNCED';
+  photoDataUrl?: string;
+  syncStatus: 'DRAFT_SAVED' | 'PENDING' | 'SYNCED' | 'FAILED';
   createdAt: string;
 }

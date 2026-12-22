@@ -42,6 +42,10 @@ public class ComplaintDto {
             String comment
     ) {}
 
+    public record RejectRequest(
+            @NotBlank String reason
+    ) {}
+
     public record DraftSyncRequest(
             @NotBlank String localUuid,
             @NotBlank String payload

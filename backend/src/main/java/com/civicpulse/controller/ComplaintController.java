@@ -74,6 +74,15 @@ public class ComplaintController {
         return complaintService.assign(id, req, admin);
     }
 
+    @PostMapping("/{id}/reject")
+    @PreAuthorize("hasRole('MUNICIPAL_OFFICER')")
+    public ComplaintView reject(
+            @PathVariable Long id,
+            @Valid @RequestBody RejectRequest req,
+            @AuthenticationPrincipal Profile admin) {
+        return complaintService.reject(id, req, admin);
+    }
+
     @PostMapping("/{id}/mobilize")
     @PreAuthorize("hasRole('FIELD_OFFICER')")
     public ComplaintView mobilize(

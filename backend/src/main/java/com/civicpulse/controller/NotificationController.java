@@ -41,4 +41,16 @@ public class NotificationController {
         n.setRead(true);
         return notificationRepo.save(n);
     }
+
+    @PostMapping("/read-all")
+    public Map<String, String> markAllRead(@AuthenticationPrincipal Profile user) {
+        List<Notification> all = notificationRepo.findByUserIdOrderByCreatedAtDesc(user.getId());
+        for (Notification n : all) {
+            if (!n.isRead()) {
+                n.setRead(true);
+                notificationRepo.save(n);
+            }
+        }
+        return Map.of("status", "ok");
+    }
 }

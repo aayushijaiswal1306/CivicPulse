@@ -1,5 +1,6 @@
+import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Bell, Check } from 'lucide-react';
+import { Bell, Check, CheckCheck } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import type { NotificationItem } from '../types';
 
@@ -18,11 +19,30 @@ export function NotificationsPage() {
     }
   });
 
+  const readAllMutation = useMutation({
+    mutationFn: () => apiFetch('/notifications/read-all', { method: 'POST' }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['notifications'] });
+      qc.invalidateQueries({ queryKey: ['unread-count'] });
+    }
+  });
+
   return (
     <div className="max-w-3xl mx-auto space-y-4">
-      <h1 className="text-2xl font-extrabold text-[#172B4D] flex items-center gap-2">
-        <Bell className="w-6 h-6 text-[#1769D2]" /> Notifications
-      </h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-extrabold text-[#172B4D] flex items-center gap-2">
+          <Bell className="w-6 h-6 text-[#1769D2]" /> Notifications
+        </h1>
+        {items.some((n) => !n.read) && (
+          <button
+            onClick={() => readAllMutation.mutate()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B2545] text-white text-xs font-semibold min-h-[40px]"
+          >
+            <CheckCheck className="w-4 h-4" /> Mark All Read
+          </button>
+        )}
+      </div>
+
       {isLoading ? (
         <p className="text-sm text-slate-500">Loading...</p>
       ) : items.length === 0 ? (
@@ -40,7 +60,16 @@ export function NotificationsPage() {
             >
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{n.type}</span>
-                <p className="text-sm font-medium text-[#172B4D] mt-0.5">{n.message}</p>
+                {n.complaintId ? (
+                  <Link
+                    to={`/complaints/${n.complaintId}`}
+                    className="block text-sm font-medium text-[#172B4D] hover:text-[#1769D2] mt-0.5"
+                  >
+                    {n.message}
+                  </Link>
+                ) : (
+                  <p className="text-sm font-medium text-[#172B4D] mt-0.5">{n.message}</p>
+                )}
                 <p className="text-xs text-slate-400 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
               </div>
               {!n.read && (
