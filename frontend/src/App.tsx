@@ -36,77 +36,89 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
-          <AppShell>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/report" element={<ReportPage />} />
-              <Route path="/explore" element={<ExplorePage />} />
-              <Route path="/map" element={<MapViewPage />} />
-              <Route path="/complaints/:id" element={<ComplaintDetailPage />} />
-              <Route path="/track" element={<TrackPage />} />
-              <Route path="/voting" element={<CommunityVotingPage />} />
-              <Route path="/verification" element={<VerificationPage />} />
-              <Route path="/drafts" element={<DraftsPage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route
-                path="/dashboard"
-                element={
-                  <RequireRole>
-                    <CitizenDashboardPage />
-                  </RequireRole>
-                }
-              />
-              <Route
-                path="/my-complaints"
-                element={
-                  <RequireRole>
-                    <CitizenDashboardPage />
-                  </RequireRole>
-                }
-              />
-              <Route
-                path="/profile"
-                element={
-                  <RequireRole>
-                    <ProfilePage />
-                  </RequireRole>
-                }
-              />
-              <Route
-                path="/notifications"
-                element={
-                  <RequireRole>
-                    <NotificationsPage />
-                  </RequireRole>
-                }
-              />
-              <Route
-                path="/admin"
-                element={
-                  <RequireRole role="MUNICIPAL_OFFICER">
-                    <AdminDeskPage />
-                  </RequireRole>
-                }
-              />
-              <Route
-                path="/analytics"
-                element={
-                  <RequireRole role="MUNICIPAL_OFFICER">
-                    <AdminAnalyticsPage />
-                  </RequireRole>
-                }
-              />
-              <Route
-                path="/officer"
-                element={
-                  <RequireRole role="FIELD_OFFICER">
-                    <OfficerDeskPage />
-                  </RequireRole>
-                }
-              />
-            </Routes>
-          </AppShell>
+          <Routes>
+            {/* Dedicated Standalone Municipal Officer Portal */}
+            <Route
+              path="/admin"
+              element={
+                <RequireRole role="MUNICIPAL_OFFICER">
+                  <AdminDeskPage />
+                </RequireRole>
+              }
+            />
+
+            {/* Dedicated Standalone Field Officer Portal */}
+            <Route
+              path="/officer"
+              element={
+                <RequireRole role="FIELD_OFFICER">
+                  <OfficerDeskPage />
+                </RequireRole>
+              }
+            />
+
+            {/* Existing Citizen Portal (100% Unchanged) */}
+            <Route
+              path="*"
+              element={
+                <AppShell>
+                  <Routes>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/report" element={<ReportPage />} />
+                    <Route path="/explore" element={<ExplorePage />} />
+                    <Route path="/map" element={<MapViewPage />} />
+                    <Route path="/complaints/:id" element={<ComplaintDetailPage />} />
+                    <Route path="/track" element={<TrackPage />} />
+                    <Route path="/voting" element={<CommunityVotingPage />} />
+                    <Route path="/verification" element={<VerificationPage />} />
+                    <Route path="/drafts" element={<DraftsPage />} />
+                    <Route path="/about" element={<AboutPage />} />
+                    <Route
+                      path="/dashboard"
+                      element={
+                        <RequireRole>
+                          <CitizenDashboardPage />
+                        </RequireRole>
+                      }
+                    />
+                    <Route
+                      path="/my-complaints"
+                      element={
+                        <RequireRole>
+                          <CitizenDashboardPage />
+                        </RequireRole>
+                      }
+                    />
+                    <Route
+                      path="/profile"
+                      element={
+                        <RequireRole>
+                          <ProfilePage />
+                        </RequireRole>
+                      }
+                    />
+                    <Route
+                      path="/notifications"
+                      element={
+                        <RequireRole>
+                          <NotificationsPage />
+                        </RequireRole>
+                      }
+                    />
+                    <Route
+                      path="/analytics"
+                      element={
+                        <RequireRole role="MUNICIPAL_OFFICER">
+                          <AdminAnalyticsPage />
+                        </RequireRole>
+                      }
+                    />
+                  </Routes>
+                </AppShell>
+              }
+            />
+          </Routes>
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>

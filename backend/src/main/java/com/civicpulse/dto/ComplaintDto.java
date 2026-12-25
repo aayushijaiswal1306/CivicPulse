@@ -23,7 +23,23 @@ public class ComplaintDto {
             @NotNull Long fieldOfficerId,
             @NotBlank String department,
             @NotNull Priority priority,
-            int slaDays
+            int slaDays,
+            String instructions
+    ) {}
+
+    public record OfficerDecisionRequest(
+            boolean accepted,
+            String reason
+    ) {}
+
+    public record OfficerProgressRequest(
+            @NotBlank String stage, // ON_THE_WAY | ARRIVED | WORK_STARTED
+            String remarks
+    ) {}
+
+    public record AdminVerifyWorkRequest(
+            boolean approved,
+            String reason
     ) {}
 
     public record MobilizeRequest(
@@ -73,6 +89,10 @@ public class ComplaintDto {
             Instant closedAt,
             String localUuid,
             String rejectionReason,
+            String instructions,
+            Boolean officerAccepted,
+            String officerStage,
+            boolean reportedByOfficer,
             Instant createdAt,
             Instant updatedAt,
             long voteCount,

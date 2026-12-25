@@ -154,6 +154,9 @@ public class ComplaintService {
         c.setDepartment(req.department());
         c.setPriority(req.priority());
         c.setDeadline(deadline);
+        c.setInstructions(req.instructions());
+        c.setOfficerAccepted(null);
+        c.setOfficerStage("ASSIGNED");
         c.setStatus(ComplaintStatus.ASSIGNED);
         complaintRepo.save(c);
 
@@ -175,6 +178,166 @@ public class ComplaintService {
                 "Your complaint " + c.getCode() + " has been assigned to " + officer.getName() + " (" + req.department() + ")."
         ));
         return toView(c, admin.getId());
+    }
+
+    @Transactional
+    public ComplaintView verifyByAdmin(Long complaintId, Profile admin) {
+        Complaint c = complaintRepo.findById(complaintId)
+                .orElseThrow(() -> new IllegalArgumentException("Complaint not found"));
+        c.setStatus(ComplaintStatus.UNDER_REVIEW);
+        complaintRepo.save(c);
+        notificationRepo.save(new Notification(
+                c.getCitizenId(), c.getId(), "STATUS_UPDATE",
+                "Your complaint " + c.getCode() + " has been verified by Municipal HQ and queued for dispatch."
+        ));
+        return toView(c, admin.getId());
+    }
+
+    @Transactional
+    public ComplaintView officerDecision(Long complaintId, OfficerDecisionRequest req, Profile officer) {
+        Complaint c = complaintRepo.findById(complaintId)
+                .orElseThrow(() -> new IllegalArgumentException("Complaint not found"));
+        if (req.accepted()) {
+            c.setOfficerAccepted(true);
+            c.setOfficerStage("ACCEPTED");
+            complaintRepo.save(c);
+
+            ComplaintUpdate upd = new ComplaintUpdate();
+            upd.setComplaintId(c.getId());
+            upd.setFieldOfficerId(officer.getId());
+            upd.setStatus(c.getStatus());
+            upd.setNote("Assignment accepted by " + officer.getName());
+            updateRepo.save(upd);
+
+            for (Profile admin : profileRepo.findByRole(Role.MUNICIPAL_OFFICER)) {
+                notificationRepo.save(new Notification(
+                        admin.getId(), c.getId(), "STATUS_UPDATE",
+                        officer.getName() + " accepted assignment " + c.getCode()
+                ));
+            }
+        } else {
+            String reason = req.reason() != null && !req.reason().isBlank() ? req.reason() : "Officer unavailable";
+            c.setOfficerAccepted(false);
+            c.setOfficerStage("REJECTED_BY_OFFICER");
+            c.setOfficerId(null);
+            c.setStatus(ComplaintStatus.UNDER_REVIEW);
+            complaintRepo.save(c);
+
+            ComplaintUpdate upd = new ComplaintUpdate();
+            upd.setComplaintId(c.getId());
+            upd.setFieldOfficerId(officer.getId());
+            upd.setStatus(ComplaintStatus.UNDER_REVIEW);
+            upd.setNote("Assignment declined by " + officer.getName() + ": " + reason);
+            updateRepo.save(upd);
+
+            for (Profile admin : profileRepo.findByRole(Role.MUNICIPAL_OFFICER)) {
+                notificationRepo.save(new Notification(
+                        admin.getId(), c.getId(), "OVERDUE_ALERT",
+                        officer.getName() + " declined " + c.getCode() + ": " + reason
+                ));
+            }
+        }
+        return toView(c, officer.getId());
+    }
+
+    @Transactional
+    public ComplaintView updateOfficerProgress(Long complaintId, OfficerProgressRequest req, Profile officer) {
+        Complaint c = complaintRepo.findById(complaintId)
+                .orElseThrow(() -> new IllegalArgumentException("Complaint not found"));
+        c.setOfficerAccepted(true);
+        c.setOfficerStage(req.stage());
+        if ("WORK_STARTED".equalsIgnoreCase(req.stage()) || "ON_THE_WAY".equalsIgnoreCase(req.stage()) || "ARRIVED".equalsIgnoreCase(req.stage())) {
+            c.setStatus(ComplaintStatus.IN_PROGRESS);
+        }
+        complaintRepo.save(c);
+
+        ComplaintUpdate upd = new ComplaintUpdate();
+        upd.setComplaintId(c.getId());
+        upd.setFieldOfficerId(officer.getId());
+        upd.setStatus(c.getStatus());
+        upd.setNote("[" + req.stage().replace("_", " ") + "] " + (req.remarks() != null ? req.remarks() : ""));
+        upd.setDispatchTime(Instant.now());
+        updateRepo.save(upd);
+
+        notificationRepo.save(new Notification(
+                c.getCitizenId(), c.getId(), "STATUS_UPDATE",
+                "Field update for " + c.getCode() + ": " + req.stage().replace("_", " ")
+        ));
+        return toView(c, officer.getId());
+    }
+
+    @Transactional
+    public ComplaintView adminVerifyWork(Long complaintId, AdminVerifyWorkRequest req, Profile admin) {
+        Complaint c = complaintRepo.findById(complaintId)
+                .orElseThrow(() -> new IllegalArgumentException("Complaint not found"));
+        if (req.approved()) {
+            c.setStatus(ComplaintStatus.CLOSED);
+            c.setOfficerStage("APPROVED_BY_ADMIN");
+            c.setClosedAt(Instant.now());
+            complaintRepo.save(c);
+            if (c.getOfficerId() != null) {
+                notificationRepo.save(new Notification(
+                        c.getOfficerId(), c.getId(), "VERIFICATION",
+                        "Municipal Officer APPROVED resolution for " + c.getCode() + "."
+                ));
+            }
+            notificationRepo.save(new Notification(
+                    c.getCitizenId(), c.getId(), "STATUS_UPDATE",
+                    "Your complaint " + c.getCode() + " has been verified and RESOLVED by Municipal HQ."
+            ));
+        } else {
+            String reason = req.reason() != null && !req.reason().isBlank() ? req.reason() : "Incomplete repair evidence.";
+            c.setStatus(ComplaintStatus.REOPENED);
+            c.setOfficerStage("REJECTED_BY_ADMIN");
+            c.setRejectionReason(reason);
+            complaintRepo.save(c);
+            if (c.getOfficerId() != null) {
+                notificationRepo.save(new Notification(
+                        c.getOfficerId(), c.getId(), "OVERDUE_ALERT",
+                        "Municipal Officer REJECTED work for " + c.getCode() + ": " + reason
+                ));
+            }
+        }
+        return toView(c, admin.getId());
+    }
+
+    @Transactional
+    public ComplaintView createOfficerInspectionReport(CreateComplaintRequest req, Profile officer) {
+        Complaint c = new Complaint();
+        c.setCode(codeService.nextCode());
+        c.setTitle(req.title());
+        c.setDescription(req.description());
+        c.setCategory(req.category());
+        c.setStatus(ComplaintStatus.SUBMITTED);
+        c.setPriority(Priority.HIGH);
+        c.setLat(req.lat() != null ? req.lat() : 12.9716);
+        c.setLng(req.lng() != null ? req.lng() : 77.5946);
+        c.setAddress(req.address());
+        c.setArea(req.area());
+        c.setCitizenId(officer.getId());
+        c.setReportedByOfficer(true);
+        c.setLocalUuid(req.localUuid());
+        Complaint saved = complaintRepo.save(c);
+
+        for (Profile admin : profileRepo.findByRole(Role.MUNICIPAL_OFFICER)) {
+            notificationRepo.save(new Notification(
+                    admin.getId(), saved.getId(), "STATUS_UPDATE",
+                    "Field Inspection Report " + saved.getCode() + " submitted by " + officer.getName() + " for review."
+            ));
+        }
+        return toView(saved, officer.getId());
+    }
+
+    @Transactional
+    public void sendReminder(Long complaintId, Profile admin) {
+        Complaint c = complaintRepo.findById(complaintId)
+                .orElseThrow(() -> new IllegalArgumentException("Complaint not found"));
+        if (c.getOfficerId() != null) {
+            notificationRepo.save(new Notification(
+                    c.getOfficerId(), c.getId(), "OVERDUE_ALERT",
+                    "REMINDER from " + admin.getName() + ": Please expedite " + c.getCode() + " (" + c.getTitle() + ")."
+            ));
+        }
     }
 
     @Transactional
@@ -300,6 +463,7 @@ public class ComplaintService {
                 c.getStatus(), c.getPriority(), c.getLat(), c.getLng(), c.getAddress(), c.getArea(),
                 c.getCitizenId(), citizenName, citizenPhone, c.getOfficerId(), officerName,
                 c.getDepartment(), c.getDeadline(), c.getClosedAt(), c.getLocalUuid(), c.getRejectionReason(),
+                c.getInstructions(), c.getOfficerAccepted(), c.getOfficerStage(), c.isReportedByOfficer(),
                 c.getCreatedAt(), c.getUpdatedAt(), voteCount, votedByMe,
                 imageRepo.findByComplaintIdOrderByCreatedAtAsc(c.getId()),
                 updateRepo.findByComplaintIdOrderByCreatedAtDesc(c.getId()),

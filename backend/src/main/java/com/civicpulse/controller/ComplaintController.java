@@ -101,6 +101,54 @@ public class ComplaintController {
         return complaintService.resolve(id, req, officer);
     }
 
+    @PostMapping("/{id}/verify-admin")
+    @PreAuthorize("hasRole('MUNICIPAL_OFFICER')")
+    public ComplaintView verifyByAdmin(@PathVariable Long id, @AuthenticationPrincipal Profile admin) {
+        return complaintService.verifyByAdmin(id, admin);
+    }
+
+    @PostMapping("/{id}/officer-decision")
+    @PreAuthorize("hasRole('FIELD_OFFICER')")
+    public ComplaintView officerDecision(
+            @PathVariable Long id,
+            @RequestBody OfficerDecisionRequest req,
+            @AuthenticationPrincipal Profile officer) {
+        return complaintService.officerDecision(id, req, officer);
+    }
+
+    @PostMapping("/{id}/officer-progress")
+    @PreAuthorize("hasRole('FIELD_OFFICER')")
+    public ComplaintView officerProgress(
+            @PathVariable Long id,
+            @Valid @RequestBody OfficerProgressRequest req,
+            @AuthenticationPrincipal Profile officer) {
+        return complaintService.updateOfficerProgress(id, req, officer);
+    }
+
+    @PostMapping("/{id}/admin-verify-work")
+    @PreAuthorize("hasRole('MUNICIPAL_OFFICER')")
+    public ComplaintView adminVerifyWork(
+            @PathVariable Long id,
+            @RequestBody AdminVerifyWorkRequest req,
+            @AuthenticationPrincipal Profile admin) {
+        return complaintService.adminVerifyWork(id, req, admin);
+    }
+
+    @PostMapping("/officer-report")
+    @PreAuthorize("hasRole('FIELD_OFFICER')")
+    public ComplaintView officerReport(
+            @Valid @RequestBody CreateComplaintRequest req,
+            @AuthenticationPrincipal Profile officer) {
+        return complaintService.createOfficerInspectionReport(req, officer);
+    }
+
+    @PostMapping("/{id}/remind")
+    @PreAuthorize("hasRole('MUNICIPAL_OFFICER')")
+    public java.util.Map<String, String> remind(@PathVariable Long id, @AuthenticationPrincipal Profile admin) {
+        complaintService.sendReminder(id, admin);
+        return java.util.Map.of("status", "Reminder sent");
+    }
+
     @PostMapping("/{id}/verify")
     @PreAuthorize("isAuthenticated()")
     public ComplaintView verify(

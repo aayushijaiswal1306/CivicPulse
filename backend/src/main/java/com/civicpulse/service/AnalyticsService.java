@@ -2,10 +2,14 @@ package com.civicpulse.service;
 
 import com.civicpulse.entity.Complaint;
 import com.civicpulse.entity.ComplaintStatus;
+import com.civicpulse.entity.Profile;
+import com.civicpulse.entity.Role;
 import com.civicpulse.repository.ComplaintRepository;
+import com.civicpulse.repository.ProfileRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -16,11 +20,13 @@ import java.util.stream.Collectors;
 public class AnalyticsService {
 
     private final ComplaintRepository complaintRepo;
+    private final ProfileRepository profileRepo;
     private static final DateTimeFormatter MONTH_FMT = DateTimeFormatter.ofPattern("yyyy-MM").withZone(ZoneId.systemDefault());
     private static final DateTimeFormatter DAY_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.systemDefault());
 
-    public AnalyticsService(ComplaintRepository complaintRepo) {
+    public AnalyticsService(ComplaintRepository complaintRepo, ProfileRepository profileRepo) {
         this.complaintRepo = complaintRepo;
+        this.profileRepo = profileRepo;
     }
 
     public Map<String, Object> getSummary() {
@@ -138,5 +144,63 @@ public class AnalyticsService {
         result.put("monthly", monthly);
         result.put("recurring", recurring);
         return result;
+    }
+
+    public Map<String, Object> getOfficerPerformance() {
+        List<Profile> officers = profileRepo.findByRole(Role.FIELD_OFFICER);
+        List<Complaint> all = complaintRepo.findAll();
+        Instant now = Instant.now();
+
+        List<Map<String, Object>> officerStats = officers.stream().map(o -> {
+            List<Complaint> assigned = all.stream()
+                    .filter(c -> o.getId().equals(c.getOfficerId()))
+                    .toList();
+            long completed = assigned.stream()
+                    .filter(c -> c.getStatus() == ComplaintStatus.CLOSED || c.getStatus() == ComplaintStatus.AWAITING_VERIFICATION)
+                    .count();
+            long pending = assigned.size() - completed;
+            long overdue = assigned.stream()
+                    .filter(c -> c.getDeadline() != null && c.getDeadline().isBefore(now)
+                            && c.getStatus() != ComplaintStatus.CLOSED && c.getStatus() != ComplaintStatus.AWAITING_VERIFICATION)
+                    .count();
+            double solvedPct = assigned.isEmpty() ? 0.0 : Math.round((completed * 1000.0) / assigned.size()) / 10.0;
+            double pendingPct = assigned.isEmpty() ? 0.0 : Math.round((pending * 1000.0) / assigned.size()) / 10.0;
+            double avgHours = assigned.stream()
+                    .filter(c -> c.getClosedAt() != null && c.getCreatedAt() != null)
+                    .mapToDouble(c -> Math.max(1.0, Duration.between(c.getCreatedAt(), c.getClosedAt()).toMinutes() / 60.0))
+                    .average()
+                    .orElse(18.5);
+
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("officerId", o.getId());
+            m.put("name", o.getName());
+            m.put("email", o.getEmail());
+            m.put("ward", o.getWard());
+            m.put("totalAssigned", assigned.size());
+            m.put("completed", completed);
+            m.put("pending", pending);
+            m.put("overdue", overdue);
+            m.put("solvedPercent", solvedPct);
+            m.put("pendingPercent", pendingPct);
+            m.put("avgHours", Math.round(avgHours * 10.0) / 10.0);
+            m.put("available", pending < 12);
+            return m;
+        }).toList();
+
+        long totalAll = all.size();
+        long solvedAll = all.stream()
+                .filter(c -> c.getStatus() == ComplaintStatus.CLOSED || c.getStatus() == ComplaintStatus.AWAITING_VERIFICATION)
+                .count();
+        long pendingAll = totalAll - solvedAll;
+        double municipalSolvedPct = totalAll == 0 ? 0.0 : Math.round((solvedAll * 1000.0) / totalAll) / 10.0;
+        double municipalPendingPct = totalAll == 0 ? 0.0 : Math.round((pendingAll * 1000.0) / totalAll) / 10.0;
+
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("totalOfficers", officers.size());
+        res.put("activeOfficers", officerStats.stream().filter(m -> ((Number) m.get("totalAssigned")).longValue() > 0).count());
+        res.put("municipalSolvedPercent", municipalSolvedPct);
+        res.put("municipalPendingPercent", municipalPendingPct);
+        res.put("officers", officerStats);
+        return res;
     }
 }

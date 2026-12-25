@@ -32,6 +32,12 @@ public class AnalyticsController {
         return analyticsService.getSummary();
     }
 
+    @GetMapping("/analytics/officer-performance")
+    @PreAuthorize("hasAnyRole('MUNICIPAL_OFFICER', 'FIELD_OFFICER')")
+    public Map<String, Object> officerPerformance() {
+        return analyticsService.getOfficerPerformance();
+    }
+
     @GetMapping("/escalations")
     @PreAuthorize("hasAnyRole('MUNICIPAL_OFFICER', 'FIELD_OFFICER')")
     public List<EscalationRecord> escalations() {

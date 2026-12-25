@@ -83,6 +83,10 @@ export interface ComplaintView {
   closedAt?: string;
   localUuid?: string;
   rejectionReason?: string;
+  instructions?: string;
+  officerAccepted?: boolean | null;
+  officerStage?: string;
+  reportedByOfficer?: boolean;
   createdAt: string;
   updatedAt: string;
   voteCount: number;
@@ -139,6 +143,29 @@ export interface AnalyticsSummary {
     lat: number;
     lng: number;
   }>;
+}
+
+export interface OfficerStat {
+  officerId: number;
+  name: string;
+  email: string;
+  ward: string;
+  totalAssigned: number;
+  completed: number;
+  pending: number;
+  overdue: number;
+  solvedPercent: number;
+  pendingPercent: number;
+  avgHours: number;
+  available: boolean;
+}
+
+export interface OfficerPerformanceSummary {
+  totalOfficers: number;
+  activeOfficers: number;
+  municipalSolvedPercent: number;
+  municipalPendingPercent: number;
+  officers: OfficerStat[];
 }
 
 export interface OfflineDraft {

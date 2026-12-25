@@ -58,6 +58,18 @@ public class Complaint {
     @Column(name = "rejection_reason", length = 1000)
     private String rejectionReason;
 
+    @Column(length = 1000)
+    private String instructions;
+
+    @Column(name = "officer_accepted")
+    private Boolean officerAccepted;
+
+    @Column(name = "officer_stage")
+    private String officerStage;
+
+    @Column(name = "reported_by_officer")
+    private boolean reportedByOfficer = false;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -105,6 +117,14 @@ public class Complaint {
     public void setLocalUuid(String localUuid) { this.localUuid = localUuid; }
     public String getRejectionReason() { return rejectionReason; }
     public void setRejectionReason(String rejectionReason) { this.rejectionReason = rejectionReason; }
+    public String getInstructions() { return instructions; }
+    public void setInstructions(String instructions) { this.instructions = instructions; }
+    public Boolean getOfficerAccepted() { return officerAccepted; }
+    public void setOfficerAccepted(Boolean officerAccepted) { this.officerAccepted = officerAccepted; }
+    public String getOfficerStage() { return officerStage; }
+    public void setOfficerStage(String officerStage) { this.officerStage = officerStage; }
+    public boolean isReportedByOfficer() { return reportedByOfficer; }
+    public void setReportedByOfficer(boolean reportedByOfficer) { this.reportedByOfficer = reportedByOfficer; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

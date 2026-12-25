@@ -136,8 +136,49 @@ public class DataSeeder implements CommandLineRunner {
                 "Heavy bus lane asphalt damage.",
                 "Road Damage", ComplaintStatus.IN_PROGRESS, Priority.HIGH,
                 12.9580, 77.6520, "Bellandur Service Rd", "Ward 18",
-                citizen.getId(), officer18.getId(), "PWD Roads",
+                citizen.getId(), officer42.getId(), "PWD Roads",
                 Instant.now().plus(2, ChronoUnit.DAYS), null);
+
+        // Extra assignments for Field Officer Ward 42 so officer42 has 14+ tasks across all stages
+        Complaint c31 = createComplaint("Damaged kerbstone near HAL 3rd Stage",
+                "Broken roadside kerbstone causing water pooling.",
+                "Road Damage", ComplaintStatus.ASSIGNED, Priority.HIGH,
+                12.9712, 77.6442, "HAL 3rd Stage, 10th Main", "Ward 42",
+                citizen.getId(), officer42.getId(), "PWD Roads",
+                Instant.now().plus(1, ChronoUnit.DAYS), null);
+        c31.setInstructions("Inspect kerb alignment and coordinate cold-mix patch crew.");
+        complaintRepo.save(c31);
+
+        Complaint c32 = createComplaint("Overdue: Broken streetlight transformer box",
+                "Exposed feeder pillar door near school gate.",
+                "Streetlight Issues", ComplaintStatus.REOPENED, Priority.CRITICAL,
+                12.9765, 77.6395, "8th Main, Indiranagar", "Ward 42",
+                citizen.getId(), officer42.getId(), "BESCOM Electrical",
+                Instant.now().minus(18, ChronoUnit.HOURS), null);
+        c32.setInstructions("Urgent safety lock replacement required.");
+        c32.setRejectionReason("Door latch still loose in previous photo.");
+        c32.setOfficerAccepted(true);
+        c32.setOfficerStage("REJECTED_BY_ADMIN");
+        complaintRepo.save(c32);
+
+        Complaint c33 = createComplaint("Field Inspection: Cracked drainage slab on 100ft Rd",
+                "Discovered during routine ward patrol; slab needs immediate replacement.",
+                "Drainage Problems", ComplaintStatus.SUBMITTED, Priority.HIGH,
+                12.9770, 77.6405, "100 Feet Rd, Near ESI Hospital", "Ward 42",
+                officer42.getId(), null, null, null, null);
+        c33.setReportedByOfficer(true);
+        complaintRepo.save(c33);
+
+        // Set realistic instructions & stages on existing officer42 tasks
+        c6.setInstructions("Deploy morning asphalt crew and place safety cones.");
+        c6.setOfficerAccepted(true);
+        c6.setOfficerStage("WORK_STARTED");
+        complaintRepo.save(c6);
+
+        c9.setInstructions("Check feeder relay and replace faulty LED driver.");
+        c9.setOfficerAccepted(null); // Pending officer acceptance
+        c9.setOfficerStage("ASSIGNED");
+        complaintRepo.save(c9);
 
         // --- AWAITING CITIZEN VERIFICATION (5) ---
         Complaint c12 = createComplaint("LED streetlight outage on 12th Main",
@@ -146,6 +187,10 @@ public class DataSeeder implements CommandLineRunner {
                 12.9750, 77.6380, "12th Main Rd, HAL 2nd Stage", "Ward 42",
                 citizen.getId(), officer42.getId(), "BESCOM Electrical",
                 Instant.now().plus(1, ChronoUnit.DAYS), null);
+        c12.setInstructions("Replace all 3 burnt LED luminaires and test dusk sensor.");
+        c12.setOfficerAccepted(true);
+        c12.setOfficerStage("COMPLETED");
+        complaintRepo.save(c12);
 
         Complaint c13 = createComplaint("Water main valve leak at Malleswaram",
                 "Corroded valve replaced and pressure tested.",
@@ -278,7 +323,8 @@ public class DataSeeder implements CommandLineRunner {
         List<Complaint> all = List.of(
                 c1, c2, c3, c4, c5, c6, c7, c8, c9, c10,
                 c11, c12, c13, c14, c15, c16, c17, c18, c19, c20,
-                c21, c22, c23, c24, c25, c26, c27, c28, c29, c30
+                c21, c22, c23, c24, c25, c26, c27, c28, c29, c30,
+                c31, c32, c33
         );
         for (Complaint c : all) {
             String cat = c.getCategory().toLowerCase();
