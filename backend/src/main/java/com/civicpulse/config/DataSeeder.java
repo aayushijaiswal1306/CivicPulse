@@ -364,6 +364,12 @@ public class DataSeeder implements CommandLineRunner {
                 citizen.getId(), c13.getId(), "VERIFICATION",
                 "Repair completed for " + c13.getCode() + ". Please verify Before & After photos."));
         notificationRepo.save(new Notification(
+                citizen.getId(), c6.getId(), "STATUS_UPDATE",
+                "Field crew started work on " + c6.getCode() + " (Pothole on MG Road near Trinity)."));
+        notificationRepo.save(new Notification(
+                citizen.getId(), c17.getId(), "STATUS_UPDATE",
+                "Complaint " + c17.getCode() + " has been Citizen Verified and CLOSED."));
+        notificationRepo.save(new Notification(
                 officer42.getId(), c6.getId(), "ASSIGNMENT",
                 "Work order " + c6.getCode() + " in progress on MG Road."));
         notificationRepo.save(new Notification(

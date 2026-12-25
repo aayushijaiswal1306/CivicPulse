@@ -78,7 +78,7 @@ export function App() {
                       path="/dashboard"
                       element={
                         <RequireRole>
-                          <CitizenDashboardPage />
+                          <HomePage />
                         </RequireRole>
                       }
                     />
