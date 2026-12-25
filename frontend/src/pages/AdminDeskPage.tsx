@@ -11,7 +11,7 @@ import {
   PieChart, Pie, Cell
 } from 'recharts';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import { apiFetch } from '../api/client';
+import { apiFetch, resolveFileUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import type {
   AnalyticsSummary, ComplaintView, EscalationRecord,
@@ -632,8 +632,8 @@ export function AdminDeskPage() {
                 </div>
               ) : (
                 awaitingWorkVerification.map((c) => {
-                  const beforeUrl = c.images.find((i) => i.type === 'before' || i.type === 'report')?.url;
-                  const afterUrl = c.images.find((i) => i.type === 'after')?.url;
+                  const beforeUrl = resolveFileUrl(c.images.find((i) => i.type === 'before' || i.type === 'report')?.url);
+                  const afterUrl = resolveFileUrl(c.images.find((i) => i.type === 'after')?.url);
                   const latestUpdate = c.updates[0];
                   return (
                     <div key={c.id} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">

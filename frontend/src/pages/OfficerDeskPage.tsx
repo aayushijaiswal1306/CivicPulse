@@ -7,7 +7,7 @@ import {
   Camera, Wrench, Clock, AlertTriangle, MapPin, X
 } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import { apiFetch, uploadComplaintImage } from '../api/client';
+import { apiFetch, resolveFileUrl, uploadComplaintImage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import type { ComplaintView, NotificationItem, OfficerPerformanceSummary } from '../types';
 import { StatusBadge, PriorityBadge } from '../components/StatusBadge';
@@ -322,7 +322,7 @@ export function OfficerDeskPage() {
               </div>
             ) : (
               filteredQueue.map((c) => {
-                const thumb = c.images.find((i) => i.type === 'before' || i.type === 'report')?.url;
+                const thumb = resolveFileUrl(c.images.find((i) => i.type === 'before' || i.type === 'report')?.url);
                 const isOverdue = c.deadline && new Date(c.deadline).getTime() < now && c.status !== 'CLOSED' && c.status !== 'AWAITING_VERIFICATION';
                 return (
                   <div key={c.id} className="bg-white rounded-2xl border-2 border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">

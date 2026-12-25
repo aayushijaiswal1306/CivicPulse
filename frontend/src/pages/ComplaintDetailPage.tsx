@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   MapPin, CheckCircle2, RotateCcw, AlertTriangle, Clock, Building2, UserCheck, ArrowLeft
 } from 'lucide-react';
-import { apiFetch } from '../api/client';
+import { apiFetch, resolveFileUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import type { ComplaintView } from '../types';
 import { StatusBadge, PriorityBadge } from '../components/StatusBadge';
@@ -62,8 +62,8 @@ export function ComplaintDetailPage() {
       ? '/images/drain-after.jpg'
       : '/images/pothole-after.jpg';
 
-  const beforeImg = c.images.find((i) => i.type === 'before' || i.type === 'report')?.url || fallbackBefore;
-  const afterImg = c.images.find((i) => i.type === 'after')?.url || fallbackAfter;
+  const beforeImg = resolveFileUrl(c.images.find((i) => i.type === 'before' || i.type === 'report')?.url || fallbackBefore);
+  const afterImg = resolveFileUrl(c.images.find((i) => i.type === 'after')?.url || fallbackAfter);
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">

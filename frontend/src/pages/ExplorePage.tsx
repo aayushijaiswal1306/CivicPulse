@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ThumbsUp, MapPin, Search, Flame, Building2, UserCheck, Calendar } from 'lucide-react';
-import { apiFetch } from '../api/client';
+import { apiFetch, resolveFileUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import type { ComplaintView } from '../types';
 import { StatusBadge, PriorityBadge } from '../components/StatusBadge';
@@ -148,7 +148,7 @@ export function ExplorePage() {
                 className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col justify-between shadow-xs hover:shadow-md transition-all"
               >
                 <Link to={`/complaints/${c.id}`} className="block h-40 overflow-hidden bg-slate-100">
-                  <img src={thumb} alt={c.title} className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+                  <img src={resolveFileUrl(thumb)} alt={c.title} className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
                 </Link>
 
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">

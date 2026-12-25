@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, RotateCcw, ShieldCheck } from 'lucide-react';
-import { apiFetch } from '../api/client';
+import { apiFetch, resolveFileUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import type { ComplaintView } from '../types';
 import { StatusBadge } from '../components/StatusBadge';
@@ -75,8 +75,8 @@ export function VerificationPage() {
                     : c.category.toLowerCase().includes('drain') || c.category.toLowerCase().includes('water')
                     ? '/images/drain-after.jpg'
                     : '/images/pothole-after.jpg';
-                const beforeUrl = c.images.find((i) => i.type === 'before' || i.type === 'report')?.url || fallbackBefore;
-                const afterUrl = c.images.find((i) => i.type === 'after')?.url || fallbackAfter;
+                const beforeUrl = resolveFileUrl(c.images.find((i) => i.type === 'before' || i.type === 'report')?.url || fallbackBefore);
+                const afterUrl = resolveFileUrl(c.images.find((i) => i.type === 'after')?.url || fallbackAfter);
                 return (
                   <div key={c.id} className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">

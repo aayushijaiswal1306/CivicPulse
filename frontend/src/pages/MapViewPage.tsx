@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
 import { MapPin, Calendar, ArrowRight } from 'lucide-react';
-import { apiFetch } from '../api/client';
+import { apiFetch, resolveFileUrl } from '../api/client';
 import type { ComplaintStatus, ComplaintView } from '../types';
 import { StatusBadge } from '../components/StatusBadge';
 
@@ -83,7 +83,7 @@ export function MapViewPage() {
               />
               {filtered.map((c) => {
                 const { hex } = getMarkerColor(c.status);
-                const thumb = c.images[0]?.url;
+                const thumb = resolveFileUrl(c.images[0]?.url);
                 return (
                   <Marker
                     key={c.id}

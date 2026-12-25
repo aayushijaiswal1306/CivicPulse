@@ -9,7 +9,7 @@ import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
   BarChart, Bar, Legend, PieChart, Pie, Cell
 } from 'recharts';
-import { apiFetch } from '../api/client';
+import { apiFetch, resolveFileUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import type { AnalyticsSummary, ComplaintView, NotificationItem } from '../types';
 import { StatusBadge } from '../components/StatusBadge';
@@ -242,7 +242,7 @@ export function HomePage() {
                       className="rounded-xl border border-slate-200/80 bg-[#F5F8FC]/60 p-3 hover:border-[#1769D2]/50 hover:bg-white hover:shadow-xs transition-all flex items-center gap-3"
                     >
                       <div className="w-16 h-14 rounded-lg overflow-hidden bg-slate-100 shrink-0">
-                        <img src={thumb} alt={c.title} className="w-full h-full object-cover" />
+                        <img src={resolveFileUrl(thumb)} alt={c.title} className="w-full h-full object-cover" />
                       </div>
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-center justify-between gap-2">
