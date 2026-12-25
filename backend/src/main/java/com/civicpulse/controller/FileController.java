@@ -4,6 +4,7 @@ import com.civicpulse.entity.ComplaintImage;
 import com.civicpulse.entity.Profile;
 import com.civicpulse.repository.ComplaintImageRepository;
 import com.civicpulse.service.FileStorageService;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -46,13 +47,23 @@ public class FileController {
 
     @GetMapping("/{filename:.+}")
     public ResponseEntity<Resource> serve(@PathVariable String filename) throws IOException {
-        Resource resource = storageService.loadAsResource(filename);
-        String contentType = filename.toLowerCase().endsWith(".svg")
-                ? "image/svg+xml"
-                : Files.probeContentType(Paths.get(resource.getURI()));
-        if (contentType == null) {
-            contentType = MediaType.APPLICATION_OCTET_STREAM_VALUE;
+        Resource resource;
+        try {
+            resource = storageService.loadAsResource(filename);
+        } catch (IllegalArgumentException e) {
+            resource = new ClassPathResource("seed-images/" + filename);
+            if (!resource.exists()) {
+                throw e;
+            }
         }
+        String lower = filename.toLowerCase();
+        String contentType = lower.endsWith(".svg")
+                ? "image/svg+xml"
+                : (lower.endsWith(".jpg") || lower.endsWith(".jpeg"))
+                ? MediaType.IMAGE_JPEG_VALUE
+                : lower.endsWith(".png")
+                ? MediaType.IMAGE_PNG_VALUE
+                : MediaType.APPLICATION_OCTET_STREAM_VALUE;
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(contentType))
                 .body(resource);
